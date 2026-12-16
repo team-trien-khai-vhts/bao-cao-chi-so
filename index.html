@@ -433,17 +433,17 @@
                 </div>
 
                 <!-- Chart 2: Tỉ lệ tiến độ & Trạng thái -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="chartProgressTitle">Tỉ lệ Đúng tiến độ / Chậm tiến độ</h3>
-                    <span id="chart-progress-contrast-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300">0.0% / 0.0%</span>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="chartProgressTitle">Tỉ lệ Đúng tiến độ / Chậm tiến độ</h3>
+                        <span id="chart-progress-contrast-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300">0.0% / 0.0%</span>
+                    </div>
+                    <div class="relative flex-1 min-h-[240px] w-full flex items-center justify-center">
+                        <canvas id="progressChart"></canvas>
+                    </div>
+                    <div id="progress-legend" class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs"></div>
                 </div>
-                <div class="relative flex-1 min-h-[240px] w-full flex items-center justify-center">
-                    <canvas id="progressChart"></canvas>
-                </div>
-                <div id="progress-legend" class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs"></div>
             </div>
-        </div>
 
             <!-- Detailed Deployment Table -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
@@ -511,8 +511,9 @@
 
                 <!-- Search Input -->
                 <div class="max-w-xl relative">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input id="portal-search" type="text" oninput="renderPortal()" placeholder="Tìm kiếm nhanh theo tên dịch vụ, danh mục, danh mục chi tiết hoặc tên tài liệu..." class="w-full pl-10 pr-4 py-3 rounded-xl bg-white text-slate-800 placeholder-slate-400 text-xs sm:text-sm font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="portal-search" type="text" oninput="renderPortal()" onkeyup="renderPortal()" placeholder="Tìm kiếm nhanh theo tên dịch vụ, danh mục, danh mục chi tiết hoặc tên tài liệu..." class="w-full pl-10 pr-9 py-3 rounded-xl bg-white text-slate-800 placeholder-slate-400 text-xs sm:text-sm font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <button id="portal-search-clear" type="button" onclick="clearPortalSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 items-center justify-center text-xs font-bold" title="Xóa từ khóa">×</button>
                 </div>
 
                 <!-- Quick Lookup Bar (FL HD - VHTS & Setup Giá) -->
@@ -541,19 +542,16 @@
 
             <!-- Portal Content Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Left Sidebar: Cấp 1: Dịch vụ -->
-                <div class="lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="portalLevel1Title">CẤP 1: DỊCH VỤ</h3>
-                        <span id="portal-service-total-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">0</span>
-                    </div>
-                    <div id="portal-service-list" class="space-y-1.5">
+                <!-- Left Sidebar: Cấp 1: Cây thư mục Dịch vụ -> Danh mục -> Danh mục chi tiết -->
+                <div class="lg:col-span-4 xl:col-span-3 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div id="portal-active-tree-chip" class="hidden mb-2.5 px-1"></div>
+                    <div id="portal-service-list" class="space-y-1 max-h-[680px] overflow-y-auto pr-1">
                         <!-- Rendered dynamically via JS -->
                     </div>
                 </div>
 
                 <!-- Right Panel: Grouped Service -> Category -> Detailed Document Cards -->
-                <div id="portal-detail-list" class="lg:col-span-9 space-y-5">
+                <div id="portal-detail-list" class="lg:col-span-8 xl:col-span-9 space-y-5">
                     <!-- Rendered dynamically via JS -->
                 </div>
             </div>
@@ -697,6 +695,10 @@
             filteredRecords: [],
             portalItems: [],
             selectedPortalService: 'ALL',
+            selectedPortalCategory: 'ALL',
+            selectedPortalDetail: 'ALL',
+            expandedPortalServices: new Set(),
+            expandedPortalCategories: new Set(),
             currentPage: 1,
             pageSize: 15,
             charts: {
@@ -720,7 +722,7 @@
                 optAllYears: 'Tất cả các năm',
                 filterMonth: 'Tháng',
                 optAllMonths: 'Tất cả các tháng',
-                filterStaff: 'Nhân viên triển khai',
+                filterStaff: 'Nhân sự triển khai',
                 optAllStaff: 'Toàn team (4 nhân sự)',
                 filterStatus: 'Trạng thái triển khai',
                 optAllStatus: 'Tất cả trạng thái',
@@ -763,7 +765,7 @@
                 quickContractSub: 'Mở trực tiếp bảng theo dõi xác nhận Sale, CS và trạng thái hợp đồng khách hàng',
                 btnOpenContractSheet: 'Tra cứu trạng thái HĐ',
                 btnOpenPriceSheet: 'Sheet Check Setup Giá',
-                portalLevel1Title: 'Cấp 1: Dịch vụ',
+                portalLevel1Title: 'Cây thư mục dịch vụ',
                 syncModalTitle: 'Chi tiết đồng bộ & Cấu hình nguồn Google Sheets',
                 syncModalDesc: 'Hệ thống tự động tải và đối chiếu dữ liệu từ các nguồn Google Sheets.',
                 btnClose: 'Đóng',
@@ -825,7 +827,7 @@
                 quickContractSub: 'Open the live tracking sheet for Sale confirmation, CS confirmation, and Contract status',
                 btnOpenContractSheet: 'Lookup Contract Status',
                 btnOpenPriceSheet: 'Price Setup Check Sheet',
-                portalLevel1Title: 'Level 1: Services',
+                portalLevel1Title: 'Service Folder Tree',
                 syncModalTitle: 'Sync Diagnostics & Google Sheets Source Config',
                 syncModalDesc: 'The system fetches and cross-references data from all configured Google Sheets.',
                 btnClose: 'Close',
@@ -2642,89 +2644,285 @@
             state.portalItems = items;
         }
 
+        function clearPortalSearch() {
+            const searchInputEl = document.getElementById('portal-search');
+            if (searchInputEl) {
+                searchInputEl.value = '';
+                searchInputEl.focus();
+            }
+            renderPortal();
+        }
+
+        function togglePortalServiceExpand(svcName, event) {
+            if (event) event.stopPropagation();
+            if (state.expandedPortalServices.has(svcName)) {
+                state.expandedPortalServices.delete(svcName);
+            } else {
+                state.expandedPortalServices.add(svcName);
+            }
+            renderPortal();
+        }
+
+        function togglePortalCategoryExpand(catKey, event) {
+            if (event) event.stopPropagation();
+            if (state.expandedPortalCategories.has(catKey)) {
+                state.expandedPortalCategories.delete(catKey);
+            } else {
+                state.expandedPortalCategories.add(catKey);
+            }
+            renderPortal();
+        }
+
+        function expandAllPortalTree() {
+            state.portalItems.forEach(item => {
+                state.expandedPortalServices.add(item.service);
+                state.expandedPortalCategories.add(`${item.service}|||${item.category}`);
+            });
+            renderPortal();
+        }
+
+        function collapseAllPortalTree() {
+            state.expandedPortalServices.clear();
+            state.expandedPortalCategories.clear();
+            renderPortal();
+        }
+
+        function selectPortalTreeNode(svc, cat = 'ALL', detail = 'ALL') {
+            state.selectedPortalService = svc;
+            state.selectedPortalCategory = cat;
+            state.selectedPortalDetail = detail;
+            if (svc && svc !== 'ALL') {
+                state.expandedPortalServices.add(svc);
+            }
+            if (svc && svc !== 'ALL' && cat && cat !== 'ALL') {
+                state.expandedPortalCategories.add(`${svc}|||${cat}`);
+            }
+            renderPortal();
+        }
+
         function renderPortal() {
             const serviceListEl = document.getElementById('portal-service-list');
             const detailListEl = document.getElementById('portal-detail-list');
             const totalBadgeEl = document.getElementById('portal-service-total-badge');
+            const activeChipEl = document.getElementById('portal-active-tree-chip');
             const searchInputEl = document.getElementById('portal-search');
+            const clearBtnEl = document.getElementById('portal-search-clear');
             if (!serviceListEl && !detailListEl) return;
 
-            const query = normalizeLower(searchInputEl ? searchInputEl.value : '');
+            const rawQuery = normalizeLower(searchInputEl ? searchInputEl.value : '');
+            const plainQuery = removeAccents(rawQuery);
 
-            const serviceOrder = [];
-            const serviceCounts = {};
-            state.portalItems.forEach(item => {
-                if (!serviceCounts[item.service]) {
-                    serviceOrder.push(item.service);
-                    serviceCounts[item.service] = 0;
+            if (clearBtnEl) {
+                if (rawQuery) {
+                    clearBtnEl.classList.remove('hidden');
+                    clearBtnEl.classList.add('flex');
+                } else {
+                    clearBtnEl.classList.add('hidden');
+                    clearBtnEl.classList.remove('flex');
                 }
-                serviceCounts[item.service]++;
+            }
+
+            const matchesPortalItem = (item) => {
+                if (!rawQuery) return true;
+                const haystack = [
+                    item.service,
+                    item.category,
+                    item.detail,
+                    item.docTitle,
+                    item.purpose,
+                    item.linkLabel
+                ].filter(Boolean).join(' ').toLowerCase();
+                if (haystack.includes(rawQuery)) return true;
+                return removeAccents(haystack).includes(plainQuery);
+            };
+
+            // Xây dựng cấu trúc cây Dịch vụ -> Danh mục -> Danh mục chi tiết
+            const treeMap = new Map();
+            const serviceOrder = [];
+            state.portalItems.forEach(item => {
+                if (!treeMap.has(item.service)) {
+                    treeMap.set(item.service, { count: 0, categories: new Map() });
+                    serviceOrder.push(item.service);
+                }
+                const svcNode = treeMap.get(item.service);
+                svcNode.count++;
+
+                if (!svcNode.categories.has(item.category)) {
+                    svcNode.categories.set(item.category, { count: 0, details: new Map() });
+                }
+                const catNode = svcNode.categories.get(item.category);
+                catNode.count++;
+
+                const detailKey = item.detail || 'Chi tiết tài liệu';
+                catNode.details.set(detailKey, (catNode.details.get(detailKey) || 0) + 1);
             });
 
             if (totalBadgeEl) {
                 totalBadgeEl.textContent = serviceOrder.length.toLocaleString('vi-VN');
             }
 
-            if (state.selectedPortalService !== 'ALL' && !serviceOrder.includes(state.selectedPortalService)) {
+            if (state.selectedPortalService !== 'ALL' && !treeMap.has(state.selectedPortalService)) {
                 state.selectedPortalService = 'ALL';
+                state.selectedPortalCategory = 'ALL';
+                state.selectedPortalDetail = 'ALL';
+            }
+
+            let effectiveServiceFilter = state.selectedPortalService;
+            let effectiveCategoryFilter = state.selectedPortalCategory;
+            let effectiveDetailFilter = state.selectedPortalDetail;
+
+            if (rawQuery && effectiveServiceFilter !== 'ALL') {
+                const hasMatchInSelected = state.portalItems.some(item => {
+                    if (item.service !== effectiveServiceFilter) return false;
+                    if (effectiveCategoryFilter !== 'ALL' && item.category !== effectiveCategoryFilter) return false;
+                    if (effectiveDetailFilter !== 'ALL' && item.detail !== effectiveDetailFilter) return false;
+                    return matchesPortalItem(item);
+                });
+                if (!hasMatchInSelected) {
+                    effectiveServiceFilter = 'ALL';
+                    effectiveCategoryFilter = 'ALL';
+                    effectiveDetailFilter = 'ALL';
+                    state.selectedPortalService = 'ALL';
+                    state.selectedPortalCategory = 'ALL';
+                    state.selectedPortalDetail = 'ALL';
+                }
+            }
+
+            if (activeChipEl) {
+                const parts = [];
+                if (effectiveServiceFilter !== 'ALL') parts.push(effectiveServiceFilter);
+                if (effectiveCategoryFilter !== 'ALL') parts.push(effectiveCategoryFilter);
+                if (effectiveDetailFilter !== 'ALL') parts.push(effectiveDetailFilter);
+                if (parts.length > 0) {
+                    activeChipEl.classList.remove('hidden');
+                    activeChipEl.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-700/80 text-xs text-indigo-900 dark:text-indigo-100 font-semibold shadow-sm">
+                            <span class="truncate" title="${escapeHtml(parts.join(' / '))}">Đang lọc: <span class="text-indigo-700 dark:text-amber-300 font-bold">${escapeHtml(parts.join(' / '))}</span></span>
+                            <button type="button" onclick="selectPortalTreeNode('ALL', 'ALL', 'ALL')" class="shrink-0 px-2 py-0.5 rounded-md bg-white/80 dark:bg-indigo-900/80 text-indigo-700 dark:text-amber-300 hover:bg-white dark:hover:bg-indigo-800 font-bold transition-colors">Bỏ lọc</button>
+                        </div>
+                    `;
+                } else {
+                    activeChipEl.classList.add('hidden');
+                    activeChipEl.innerHTML = '';
+                }
             }
 
             if (serviceListEl) {
-                const isAllActive = state.selectedPortalService === 'ALL';
+                const isAllActive = effectiveServiceFilter === 'ALL' && effectiveCategoryFilter === 'ALL' && effectiveDetailFilter === 'ALL';
                 const allBtn = `
-                    <button onclick="selectPortalService('ALL')" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    <button type="button" onclick="selectPortalTreeNode('ALL', 'ALL', 'ALL')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
                         isAllActive
-                            ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 dark:ring-0'
-                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                            ? 'bg-brand-600 text-white shadow-sm'
+                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80'
                     }">
-                        <span>Tất cả dịch vụ</span>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        <span class="flex items-center gap-2 truncate">
+                            <i data-lucide="folder-open" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="truncate">Tất cả dịch vụ</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                             isAllActive
-                                ? 'bg-indigo-100 text-indigo-700'
+                                ? 'bg-white/20 text-white'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                         }">${state.portalItems.length}</span>
                     </button>
                 `;
 
-                const svcBtns = serviceOrder.map(svc => {
-                    const count = serviceCounts[svc] || 0;
-                    const active = state.selectedPortalService === svc;
+                const treeNodesHtml = serviceOrder.map(svc => {
+                    const svcNode = treeMap.get(svc);
+                    const isSvcExpanded = state.expandedPortalServices.has(svc) || effectiveServiceFilter === svc || Boolean(rawQuery);
+                    const isSvcSelected = effectiveServiceFilter === svc && effectiveCategoryFilter === 'ALL' && effectiveDetailFilter === 'ALL';
+
+                    const catsHtml = Array.from(svcNode.categories.entries()).map(([catName, catNode]) => {
+                        const catKey = `${svc}|||${catName}`;
+                        const isCatExpanded = state.expandedPortalCategories.has(catKey) || (effectiveServiceFilter === svc && effectiveCategoryFilter === catName);
+                        const isCatSelected = effectiveServiceFilter === svc && effectiveCategoryFilter === catName && effectiveDetailFilter === 'ALL';
+
+                        const detailsHtml = Array.from(catNode.details.entries()).map(([detName, detCount]) => {
+                            const isDetSelected = effectiveServiceFilter === svc && effectiveCategoryFilter === catName && effectiveDetailFilter === detName;
+                            return `
+                                <button type="button" onclick="selectPortalTreeNode('${escapeJsStr(svc)}', '${escapeJsStr(catName)}', '${escapeJsStr(detName)}')" class="w-full flex items-center justify-between gap-1.5 pl-6 pr-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors text-left relative ${
+                                    isDetSelected
+                                        ? 'bg-indigo-100 dark:bg-indigo-950/90 text-indigo-700 dark:text-indigo-300 font-bold'
+                                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
+                                }">
+                                    <span class="flex items-center gap-1.5 truncate">
+                                        <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isDetSelected ? 'bg-indigo-600 dark:bg-indigo-400' : 'bg-slate-400/70'}"></span>
+                                        <span class="truncate">${escapeHtml(detName)}</span>
+                                    </span>
+                                    <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">${detCount}</span>
+                                </button>
+                            `;
+                        }).join('');
+
+                        return `
+                            <div class="border-l border-slate-200 dark:border-slate-700/80 ml-2.5 pl-1.5 space-y-0.5">
+                                <div class="flex items-center justify-between gap-1 rounded-lg ${
+                                    isCatSelected
+                                        ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold'
+                                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                                }">
+                                    <button type="button" onclick="togglePortalCategoryExpand('${escapeJsStr(catKey)}', event)" class="p-1 rounded hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-400 shrink-0" title="Mở/thu gọn danh mục">
+                                        <i data-lucide="${isCatExpanded ? 'chevron-down' : 'chevron-right'}" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="selectPortalTreeNode('${escapeJsStr(svc)}', '${escapeJsStr(catName)}', 'ALL')" class="flex-1 flex items-center justify-between gap-1.5 py-1.5 pr-2 text-[11px] font-semibold text-left truncate">
+                                        <span class="flex items-center gap-1.5 truncate">
+                                            <i data-lucide="folder" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
+                                            <span class="truncate">${escapeHtml(catName)}</span>
+                                        </span>
+                                        <span class="text-[10px] font-bold text-slate-400 shrink-0">${catNode.count}</span>
+                                    </button>
+                                </div>
+                                ${isCatExpanded ? `<div class="space-y-0.5 pt-0.5">${detailsHtml}</div>` : ''}
+                            </div>
+                        `;
+                    }).join('');
+
                     return `
-                        <button onclick="selectPortalService('${escapeJsStr(svc)}')" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-left ${
-                            active
-                                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 dark:ring-0'
-                                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
-                        }">
-                            <span class="truncate">${escapeHtml(svc)}</span>
-                            <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                                active
-                                    ? 'bg-indigo-100 text-indigo-700'
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                            }">${count}</span>
-                        </button>
+                        <div class="rounded-xl transition-colors ${effectiveServiceFilter === svc ? 'bg-slate-50/90 dark:bg-slate-800/40 pb-1' : ''}">
+                            <div class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl ${
+                                isSvcSelected
+                                    ? 'bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-300 shadow-sm ring-1 ring-brand-500/40 font-bold'
+                                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 font-bold'
+                            }">
+                                <button type="button" onclick="togglePortalServiceExpand('${escapeJsStr(svc)}', event)" class="p-1 rounded hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-400 shrink-0" title="Mở/thu gọn dịch vụ">
+                                    <i data-lucide="${isSvcExpanded ? 'chevron-down' : 'chevron-right'}" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick="selectPortalTreeNode('${escapeJsStr(svc)}', 'ALL', 'ALL')" class="flex-1 flex items-center justify-between gap-2 py-1 pr-1.5 text-xs text-left truncate">
+                                    <span class="flex items-center gap-2 truncate">
+                                        <i data-lucide="${isSvcExpanded ? 'folder-open' : 'folder'}" class="w-3.5 h-3.5 text-brand-500 shrink-0"></i>
+                                        <span class="truncate">${escapeHtml(svc)}</span>
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                                        isSvcSelected
+                                            ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                                    }">${svcNode.count}</span>
+                                </button>
+                            </div>
+                            ${isSvcExpanded ? `<div class="mt-1 space-y-1 pr-1">${catsHtml}</div>` : ''}
+                        </div>
                     `;
                 }).join('');
 
-                serviceListEl.innerHTML = allBtn + svcBtns;
+                serviceListEl.innerHTML = allBtn + `<div class="space-y-1 pt-1">${treeNodesHtml}</div>`;
             }
 
             if (detailListEl) {
                 const visibleItems = state.portalItems.filter(item => {
-                    if (state.selectedPortalService !== 'ALL' && item.service !== state.selectedPortalService) return false;
-                    if (!query) return true;
-                    return item.service.toLowerCase().includes(query) ||
-                           item.category.toLowerCase().includes(query) ||
-                           item.detail.toLowerCase().includes(query) ||
-                           item.docTitle.toLowerCase().includes(query) ||
-                           (item.purpose && item.purpose.toLowerCase().includes(query));
+                    if (effectiveServiceFilter !== 'ALL' && item.service !== effectiveServiceFilter) return false;
+                    if (effectiveCategoryFilter !== 'ALL' && item.category !== effectiveCategoryFilter) return false;
+                    if (effectiveDetailFilter !== 'ALL' && item.detail !== effectiveDetailFilter) return false;
+                    return matchesPortalItem(item);
                 });
 
                 if (visibleItems.length === 0) {
                     detailListEl.innerHTML = `
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-10 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
-                            Không tìm thấy tài liệu phù hợp với từ khóa hoặc dịch vụ đang chọn.
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-10 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Không tìm thấy tài liệu phù hợp với bộ lọc hoặc từ khóa "<strong>${escapeHtml(rawQuery)}</strong>".</p>
+                            <button type="button" onclick="selectPortalTreeNode('ALL', 'ALL', 'ALL'); clearPortalSearch();" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700">Đặt lại bộ lọc Portal</button>
                         </div>
                     `;
+                    lucide.createIcons();
                     return;
                 }
 
@@ -2820,8 +3018,7 @@
         }
 
         function selectPortalService(svc) {
-            state.selectedPortalService = svc;
-            renderPortal();
+            selectPortalTreeNode(svc, 'ALL', 'ALL');
         }
 
         function toggleTheme() {
