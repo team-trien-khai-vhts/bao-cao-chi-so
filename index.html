@@ -46,7 +46,6 @@
         }
     </script>
     <style>
-        /* Custom scrollbar & smooth transitions */
         body {
             font-family: 'Inter', sans-serif;
             transition: background-color 0.25s ease, color 0.25s ease;
@@ -68,11 +67,34 @@
         .glass-card {
             backdrop-filter: blur(12px);
         }
-        /* Custom Table Sticky Header */
         .table-container thead th {
             position: sticky;
             top: 0;
             z-index: 20;
+        }
+        /* Cố định 2 tầng header và 2 cột bên trái cho bảng Báo cáo Tuần */
+        #weekly-matrix-container table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        #weekly-matrix-container thead tr:first-child th {
+            position: sticky;
+            top: 0;
+            z-index: 25;
+        }
+        #weekly-matrix-container thead tr:nth-child(2) th {
+            position: sticky;
+            top: 41px;
+            z-index: 25;
+        }
+        #weekly-matrix-container thead th.sticky-col-1,
+        #weekly-matrix-container thead th.sticky-col-2 {
+            z-index: 35;
+        }
+        #weekly-matrix-container tbody td.sticky-col-1,
+        #weekly-matrix-container tbody td.sticky-col-2 {
+            position: sticky;
+            z-index: 15;
         }
     </style>
 </head>
@@ -107,11 +129,15 @@
                         <i data-lucide="book-open-check" class="w-4 h-4"></i>
                         <span data-i18n="tabPortal">Portal Tài Liệu</span>
                     </button>
+                    <button id="tab-weekly" onclick="switchModule('weekly')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span>Báo cáo Tuần</span>
+                        <span id="leader-tab-badge" class="hidden px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 text-[10px] font-bold">Leader</span>
+                    </button>
                 </div>
 
                 <!-- Global Controls: Sync, Language, Theme -->
                 <div class="flex items-center gap-2 order-2 sm:order-3">
-                    <!-- Sync Button -->
                     <button id="btn-sync" onclick="syncAllData()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 transition-all">
                         <span id="sync-icon-wrap" class="inline-flex items-center justify-center">
                             <i id="sync-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -119,19 +145,16 @@
                         <span data-i18n="btnSync">Đồng bộ Google Sheet</span>
                     </button>
 
-                    <!-- Data Source Config & Diagnostics Button -->
                     <button onclick="openSyncModal()" title="Cấu hình nguồn Sheet / Chẩn đoán đồng bộ" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors relative">
                         <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
                         <span class="hidden md:inline" data-i18n="btnConfigSource">Nguồn Sheet</span>
                         <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     </button>
 
-                    <!-- Language Switcher -->
                     <button onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition-colors">
                         <span id="lang-label">VI</span>
                     </button>
 
-                    <!-- Theme Switcher -->
                     <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors" aria-label="Toggle Dark Mode">
                         <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
                         <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
@@ -141,35 +164,25 @@
         </div>
     </header>
 
-    <!-- Notification Banner for Sync Results -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Main Content Container -->
     <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-        <!-- ========================================== -->
-        <!-- MODULE 1: DEPLOYMENT DASHBOARD             -->
-        <!-- ========================================== -->
+        <!-- MODULE 1: DEPLOYMENT DASHBOARD -->
         <section id="module-dashboard" class="space-y-6">
-            
-            <!-- Filter Bar Card -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="filter" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300" data-i18n="filterTitle">Bộ lọc dữ liệu thời gian thực</h2>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="filterTitle">Bộ lọc dữ liệu thời gian thực</h2>
+                        <p id="last-sync-badge" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Đang khởi tạo dữ liệu...</p>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <span id="last-sync-badge" class="text-xs text-slate-500 dark:text-slate-400 font-medium"></span>
-                        <button onclick="resetFilters()" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                            <span data-i18n="btnResetFilter">Đặt lại bộ lọc</span>
-                        </button>
-                    </div>
+                    <button type="button" onclick="resetFilters()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span data-i18n="btnResetFilter">Đặt lại bộ lọc</span>
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-                    <!-- Filter: Năm -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="filterYear">Năm</label>
                         <select id="filter-year" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -177,7 +190,6 @@
                         </select>
                     </div>
 
-                    <!-- Filter: Tháng -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="filterMonth">Tháng</label>
                         <select id="filter-month" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -185,7 +197,22 @@
                         </select>
                     </div>
 
-                    <!-- Filter: Nhân viên -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="filterWeek">Tuần</label>
+                        <select id="filter-week" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="ALL" data-i18n="optAllWeeks">Tất cả các tuần</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="filterContract">Hợp đồng</label>
+                        <select id="filter-contract" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="ALL" data-i18n="optAllContract">Tất cả</option>
+                            <option value="YES">Có hợp đồng (✓)</option>
+                            <option value="NO">Không có hợp đồng</option>
+                        </select>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="filterStaff">Nhân sự triển khai</label>
                         <select id="filter-staff" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -197,7 +224,6 @@
                         </select>
                     </div>
 
-                    <!-- Filter: Trạng thái triển khai -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="filterStatus">Trạng thái triển khai</label>
                         <select id="filter-status" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -205,7 +231,6 @@
                         </select>
                     </div>
 
-                    <!-- Filter: Dịch vụ triển khai -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="filterService">Dịch vụ triển khai</label>
                         <select id="filter-service" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -213,7 +238,6 @@
                         </select>
                     </div>
 
-                    <!-- Filter: Trung tâm kinh doanh -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="filterCenter">Trung tâm kinh doanh</label>
                         <select id="filter-center" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -223,9 +247,8 @@
                 </div>
             </div>
 
-            <!-- KPI Summary Cards (6 Key Metrics from Section 5) -->
+            <!-- KPI Summary Cards (6 Key Metrics) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-                <!-- KPI 1: Số khách hàng tiếp nhận trong tháng -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiReceived">KH tiếp nhận trong tháng</span>
@@ -240,7 +263,6 @@
                     <p id="kpi-received-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 truncate">Theo ngày tiếp nhận ticket</p>
                 </div>
 
-                <!-- KPI 2: Số khách hàng tích lũy (Section 6 Formula) -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiCumulative">KH tích lũy (lọc trùng)</span>
@@ -255,7 +277,6 @@
                     <p id="kpi-cumulative-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 truncate">Tính trên 2 sheet (2025-2026)</p>
                 </div>
 
-                <!-- KPI 3: Số khách hàng phân bổ -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiAllocated">Số KH được phân bổ</span>
@@ -270,7 +291,6 @@
                     <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 truncate" data-i18n="kpiAllocatedSub">Theo nhân sự triển khai</p>
                 </div>
 
-                <!-- KPI 4: Số dịch vụ triển khai -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiServices">Số dịch vụ triển khai</span>
@@ -285,7 +305,6 @@
                     <p id="kpi-services-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 truncate">Tổng số ticket dịch vụ</p>
                 </div>
 
-                <!-- KPI 5: Tỉ lệ đúng tiến độ / chậm tiến độ -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiOnTimeRate">Đúng / Chậm tiến độ</span>
@@ -303,7 +322,6 @@
                     </div>
                 </div>
 
-                <!-- KPI 6: Thời gian triển khai trung bình -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiAvgTime">Thời gian triển khai TB</span>
@@ -319,7 +337,7 @@
                 </div>
             </div>
 
-            <!-- Staff Performance Breakdown Cards (4 Target Staff Only: THẢO, CHI, DUYÊN LỤC, KHÁNH) -->
+            <!-- Staff Performance Breakdown Cards -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
@@ -327,14 +345,11 @@
                         <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="staffBreakdownSub">Nhấn vào thẻ nhân sự để lọc nhanh dữ liệu của nhân sự đó</p>
                     </div>
                 </div>
-                <div id="staff-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <!-- Rendered dynamically via JS -->
-                </div>
+                <div id="staff-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
             </div>
 
-            <!-- SUPPLEMENTARY SECTION: 4 SLA & PROCESSING CARDS -->
+            <!-- Supplementary Section: 4 SLA Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <!-- Card 1: TỔNG TICKET TRIỂN KHAI -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">TỔNG TICKET TRIỂN KHAI</span>
@@ -349,7 +364,6 @@
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 truncate">SMS Brandname, ZBS, Zalo OA, Voice</p>
                 </div>
 
-                <!-- Card 2: TỶ LỆ ĐÚNG HẠN SLA -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">TỶ LỆ ĐÚNG HẠN SLA</span>
@@ -364,7 +378,6 @@
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Mục tiêu cam kết: ≥ 95.0%</p>
                 </div>
 
-                <!-- Card 3: THỜI GIAN TB KHAI BÁO -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">THỜI GIAN TB KHAI BÁO</span>
@@ -379,7 +392,6 @@
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Tính từ lúc nhận đủ hồ sơ hợp lệ</p>
                 </div>
 
-                <!-- Card 4: HỒ SƠ ĐANG XỬ LÝ -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">HỒ SƠ ĐANG XỬ LÝ</span>
@@ -395,7 +407,7 @@
                 </div>
             </div>
 
-            <!-- SUPPLEMENTARY SECTION: HIỆU SUẤT TRIỂN KHAI THEO NHÓM DỊCH VỤ -->
+            <!-- Service Group SLA Table -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
                 <div class="p-5 border-b border-slate-200 dark:border-slate-800">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">Hiệu Suất Triển Khai Theo Nhóm Dịch Vụ</h3>
@@ -412,16 +424,13 @@
                                 <th class="py-3.5 px-5 whitespace-nowrap">TRẠNG THÁI</th>
                             </tr>
                         </thead>
-                        <tbody id="service-group-sla-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-                            <!-- Rendered dynamically via JS -->
-                        </tbody>
+                        <tbody id="service-group-sla-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
                     </table>
                 </div>
             </div>
 
             <!-- Charts Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Chart 1: Số lượng theo loại dịch vụ -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm lg:col-span-2 flex flex-col">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="chartServiceTitle">Thống kê số lượng theo từng loại dịch vụ triển khai</h3>
@@ -432,7 +441,6 @@
                     </div>
                 </div>
 
-                <!-- Chart 2: Tỉ lệ tiến độ & Trạng thái -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="chartProgressTitle">Tỉ lệ Đúng tiến độ / Chậm tiến độ</h3>
@@ -477,9 +485,7 @@
                                 <th class="py-3.5 px-4 text-right whitespace-nowrap bg-slate-50 dark:bg-slate-800" data-i18n="colDuration">TG triển khai</th>
                             </tr>
                         </thead>
-                        <tbody id="deployment-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-                            <!-- Rendered dynamically via JS -->
-                        </tbody>
+                        <tbody id="deployment-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
                     </table>
                 </div>
 
@@ -490,11 +496,8 @@
             </div>
         </section>
 
-        <!-- ========================================== -->
-        <!-- MODULE 2: PORTAL TÀI LIỆU                  -->
-        <!-- ========================================== -->
+        <!-- MODULE 2: PORTAL TÀI LIỆU -->
         <section id="module-portal" class="hidden space-y-6">
-            <!-- Hero Banner -->
             <div class="bg-gradient-to-br from-brand-600 via-indigo-600 to-purple-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg space-y-5">
                 <div class="max-w-2xl space-y-2">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm">
@@ -509,14 +512,12 @@
                     </p>
                 </div>
 
-                <!-- Search Input -->
                 <div class="max-w-xl relative">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <input id="portal-search" type="text" oninput="renderPortal()" onkeyup="renderPortal()" placeholder="Tìm kiếm nhanh theo tên dịch vụ, danh mục, danh mục chi tiết hoặc tên tài liệu..." class="w-full pl-10 pr-9 py-3 rounded-xl bg-white text-slate-800 placeholder-slate-400 text-xs sm:text-sm font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-amber-400">
                     <button id="portal-search-clear" type="button" onclick="clearPortalSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 items-center justify-center text-xs font-bold" title="Xóa từ khóa">×</button>
                 </div>
 
-                <!-- Quick Lookup Bar (FL HD - VHTS & Setup Giá) -->
                 <div class="rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/30 text-amber-300 flex items-center justify-center shrink-0">
@@ -540,19 +541,141 @@
                 </div>
             </div>
 
-            <!-- Portal Content Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Left Sidebar: Cấp 1: Cây thư mục Dịch vụ -> Danh mục -> Danh mục chi tiết -->
                 <div class="lg:col-span-4 xl:col-span-3 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200" data-i18n="portalLevel1Title">Cây thư mục dịch vụ</span>
+                        <div class="flex items-center gap-1 text-[10px] font-semibold">
+                            <button type="button" onclick="expandAllPortalTree()" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">Mở hết</button>
+                            <button type="button" onclick="collapseAllPortalTree()" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">Thu gọn</button>
+                            <span id="portal-service-total-badge" class="px-1.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 font-bold">0</span>
+                        </div>
+                    </div>
                     <div id="portal-active-tree-chip" class="hidden mb-2.5 px-1"></div>
-                    <div id="portal-service-list" class="space-y-1 max-h-[680px] overflow-y-auto pr-1">
-                        <!-- Rendered dynamically via JS -->
+                    <div id="portal-service-list" class="space-y-1 max-h-[680px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <div id="portal-detail-list" class="lg:col-span-8 xl:col-span-9 space-y-5"></div>
+            </div>
+        </section>
+
+        <!-- MODULE 3: BÁO CÁO TUẦN (LEADER / ADMIN) -->
+        <section id="module-weekly" class="hidden space-y-6">
+            <div id="weekly-login-gate" class="max-w-md mx-auto bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 text-center">
+                <div class="flex flex-col items-center gap-2.5">
+                    <div class="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Đăng nhập</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Vui lòng đăng nhập để truy cập Báo cáo Tuần</p>
                     </div>
                 </div>
 
-                <!-- Right Panel: Grouped Service -> Category -> Detailed Document Cards -->
-                <div id="portal-detail-list" class="lg:col-span-8 xl:col-span-9 space-y-5">
-                    <!-- Rendered dynamically via JS -->
+                <form onsubmit="handleLeaderLogin(event)" class="space-y-3 text-left">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tài khoản</label>
+                        <input id="leader-username" type="text" required autocomplete="username" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Mật khẩu</label>
+                        <input id="leader-password" type="password" required autocomplete="current-password" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <p id="leader-login-error" class="hidden text-xs font-semibold text-rose-500 text-center"></p>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition-colors">
+                        Đăng nhập
+                    </button>
+                </form>
+            </div>
+
+            <div id="weekly-report-content" class="hidden space-y-5">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="weekly-role-badge" class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 text-[11px] font-bold">LEADER</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Báo Cáo Tuần — Tổng Hợp Triển Khai (2025 & 2026)</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            SL KH tiếp nhận: 4 nhân sự (email/ticket duy nhất) • Dịch vụ & Hợp đồng: tất cả nhân sự • Không triển khai/Triển khai: theo cột Q • Trung tâm: gộp HCM & VHTS thành HCM
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <select id="weekly-filter-year" onchange="renderWeeklyReport()" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold">
+                            <option value="ALL">Tất cả năm</option>
+                        </select>
+                        <select id="weekly-filter-month" onchange="renderWeeklyReport()" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold">
+                            <option value="ALL">Tất cả tháng</option>
+                        </select>
+                        <button type="button" onclick="exportWeeklyReportExcel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                            <span>Xuất Excel</span>
+                        </button>
+                        <button id="btn-toggle-account-manager" type="button" onclick="toggleAccountManagerPanel()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition-colors">
+                            <i data-lucide="users-cog" class="w-3.5 h-3.5"></i>
+                            <span>Quản lý tài khoản</span>
+                        </button>
+                        <button type="button" onclick="logoutLeader()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            Đăng xuất
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bảng quản lý tài khoản chỉ hiển thị cho quyền admin -->
+                <div id="admin-account-manager" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Quản trị tài khoản & Phân quyền (Admin)</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Thêm mới, chỉnh sửa tài khoản/mật khẩu/vai trò hoặc xóa tài khoản</p>
+                        </div>
+                        <button type="button" onclick="resetAccountForm()" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                            + Tạo tài khoản mới
+                        </button>
+                    </div>
+
+                    <form onsubmit="saveUserAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                        <input id="acc-edit-index" type="hidden" value="-1">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tên đăng nhập</label>
+                            <input id="acc-username" type="text" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Mật khẩu</label>
+                            <input id="acc-password" type="text" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Quyền hạn</label>
+                            <select id="acc-role" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <option value="leader">Leader</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="lg:col-span-2 flex items-center gap-2">
+                            <button id="acc-submit-btn" type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition-colors">
+                                Lưu tài khoản
+                            </button>
+                            <button type="button" onclick="resetAccountForm()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                Hủy
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 font-bold uppercase border-b border-slate-200 dark:border-slate-800">
+                                    <th class="py-2.5 px-3">Tài khoản</th>
+                                    <th class="py-2.5 px-3">Mật khẩu</th>
+                                    <th class="py-2.5 px-3">Quyền</th>
+                                    <th class="py-2.5 px-3 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-accounts-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div id="weekly-matrix-container" class="overflow-x-auto max-h-[680px]"></div>
                 </div>
             </div>
         </section>
@@ -593,11 +716,7 @@
         </div>
     </div>
 
-    <!-- Application Logic -->
     <script>
-        // =========================================================================
-        // 1. CONFIGURATION & CONSTANTS
-        // =========================================================================
         const ALLOWED_STAFF = ['THẢO', 'CHI', 'DUYÊN LỤC', 'KHÁNH'];
 
         const DATA_SOURCES = [
@@ -668,7 +787,6 @@
             }
         ];
 
-        // Global State
         const state = {
             lang: 'vi',
             activeModule: 'dashboard',
@@ -694,20 +812,265 @@
             allRecords: [],
             filteredRecords: [],
             portalItems: [],
+            isLeaderLoggedIn: Boolean(sessionStorage.getItem('ops_auth_role')),
+            currentUserRole: sessionStorage.getItem('ops_auth_role') || '',
+            currentUsername: sessionStorage.getItem('ops_auth_user') || '',
             selectedPortalService: 'ALL',
             selectedPortalCategory: 'ALL',
             selectedPortalDetail: 'ALL',
             expandedPortalServices: new Set(),
             expandedPortalCategories: new Set(),
             currentPage: 1,
-            pageSize: 15,
+            pageSize: 25,
             charts: {
                 service: null,
                 progress: null
             }
         };
 
-        // Internationalization Dictionary (VI / EN)
+        const DEFAULT_ACCOUNTS = [
+            { username: 'admin', password: 'admin123', role: 'admin' },
+            { username: 'leader', password: 'leader123', role: 'leader' }
+        ];
+
+        function loadUserAccounts() {
+            try {
+                const raw = localStorage.getItem('ops_user_accounts_v1');
+                if (!raw) {
+                    localStorage.setItem('ops_user_accounts_v1', JSON.stringify(DEFAULT_ACCOUNTS));
+                    return [...DEFAULT_ACCOUNTS];
+                }
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    return parsed;
+                }
+            } catch (e) {}
+            return [...DEFAULT_ACCOUNTS];
+        }
+
+        function saveUserAccountsList(list) {
+            localStorage.setItem('ops_user_accounts_v1', JSON.stringify(list));
+        }
+
+        function updateWeeklyAuthUI() {
+            const gate = document.getElementById('weekly-login-gate');
+            const content = document.getElementById('weekly-report-content');
+            const badge = document.getElementById('leader-tab-badge');
+            const roleBadge = document.getElementById('weekly-role-badge');
+            const btnMgr = document.getElementById('btn-toggle-account-manager');
+            const mgrPanel = document.getElementById('admin-account-manager');
+
+            if (state.isLeaderLoggedIn) {
+                if (gate) gate.classList.add('hidden');
+                if (content) content.classList.remove('hidden');
+                if (badge) {
+                    badge.classList.remove('hidden');
+                    badge.textContent = state.currentUserRole === 'admin' ? 'Admin' : 'Leader';
+                }
+                if (roleBadge) {
+                    roleBadge.textContent = state.currentUserRole === 'admin'
+                        ? `ADMIN (${state.currentUsername})`
+                        : `LEADER (${state.currentUsername})`;
+                }
+                if (btnMgr) {
+                    if (state.currentUserRole === 'admin') {
+                        btnMgr.classList.remove('hidden');
+                        btnMgr.classList.add('inline-flex');
+                    } else {
+                        btnMgr.classList.add('hidden');
+                        btnMgr.classList.remove('inline-flex');
+                        if (mgrPanel) mgrPanel.classList.add('hidden');
+                    }
+                }
+            } else {
+                if (gate) gate.classList.remove('hidden');
+                if (content) content.classList.add('hidden');
+                if (badge) badge.classList.add('hidden');
+                if (mgrPanel) mgrPanel.classList.add('hidden');
+            }
+        }
+
+        function handleLeaderLogin(event) {
+            event.preventDefault();
+            const userInput = normalizeLower(document.getElementById('leader-username')?.value);
+            const passInput = normalizeStr(document.getElementById('leader-password')?.value);
+            const errEl = document.getElementById('leader-login-error');
+
+            const accounts = loadUserAccounts();
+            const matched = accounts.find(acc =>
+                normalizeLower(acc.username) === userInput && normalizeStr(acc.password) === passInput
+            );
+
+            if (matched) {
+                state.isLeaderLoggedIn = true;
+                state.currentUserRole = matched.role || 'leader';
+                state.currentUsername = matched.username;
+                sessionStorage.setItem('ops_auth_role', state.currentUserRole);
+                sessionStorage.setItem('ops_auth_user', state.currentUsername);
+                if (errEl) errEl.classList.add('hidden');
+                updateWeeklyAuthUI();
+                populateWeeklyFilters();
+                renderWeeklyReport();
+                if (state.currentUserRole === 'admin') {
+                    renderAdminAccountsTable();
+                }
+                showToast('success', 'Đăng nhập thành công', `Xin chào ${matched.username} (${matched.role.toUpperCase()}).`);
+            } else if (errEl) {
+                errEl.textContent = 'Sai tên đăng nhập hoặc mật khẩu.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function logoutLeader() {
+            state.isLeaderLoggedIn = false;
+            state.currentUserRole = '';
+            state.currentUsername = '';
+            sessionStorage.removeItem('ops_auth_role');
+            sessionStorage.removeItem('ops_auth_user');
+            const uEl = document.getElementById('leader-username');
+            const pEl = document.getElementById('leader-password');
+            if (uEl) uEl.value = '';
+            if (pEl) pEl.value = '';
+            updateWeeklyAuthUI();
+        }
+
+        function toggleAccountManagerPanel() {
+            if (state.currentUserRole !== 'admin') return;
+            const panel = document.getElementById('admin-account-manager');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                resetAccountForm();
+                renderAdminAccountsTable();
+            }
+        }
+
+        function resetAccountForm() {
+            const idxEl = document.getElementById('acc-edit-index');
+            const uEl = document.getElementById('acc-username');
+            const pEl = document.getElementById('acc-password');
+            const rEl = document.getElementById('acc-role');
+            const btnEl = document.getElementById('acc-submit-btn');
+            if (idxEl) idxEl.value = '-1';
+            if (uEl) uEl.value = '';
+            if (pEl) pEl.value = '';
+            if (rEl) rEl.value = 'leader';
+            if (btnEl) btnEl.textContent = 'Thêm tài khoản';
+        }
+
+        function editUserAccount(index) {
+            if (state.currentUserRole !== 'admin') return;
+            const accounts = loadUserAccounts();
+            const acc = accounts[index];
+            if (!acc) return;
+            document.getElementById('acc-edit-index').value = String(index);
+            document.getElementById('acc-username').value = acc.username;
+            document.getElementById('acc-password').value = acc.password;
+            document.getElementById('acc-role').value = acc.role || 'leader';
+            document.getElementById('acc-submit-btn').textContent = 'Cập nhật tài khoản';
+        }
+
+        function saveUserAccount(event) {
+            event.preventDefault();
+            if (state.currentUserRole !== 'admin') return;
+            const editIdx = parseInt(document.getElementById('acc-edit-index').value, 10);
+            const username = normalizeStr(document.getElementById('acc-username').value);
+            const password = normalizeStr(document.getElementById('acc-password').value);
+            const role = document.getElementById('acc-role').value === 'admin' ? 'admin' : 'leader';
+
+            if (!username || !password) return;
+            const accounts = loadUserAccounts();
+
+            const duplicateIdx = accounts.findIndex((a, idx) =>
+                idx !== editIdx && normalizeLower(a.username) === normalizeLower(username)
+            );
+            if (duplicateIdx !== -1) {
+                showToast('error', 'Trùng tên đăng nhập', `Tài khoản "${username}" đã tồn tại.`);
+                return;
+            }
+
+            if (editIdx >= 0 && editIdx < accounts.length) {
+                const oldAcc = accounts[editIdx];
+                accounts[editIdx] = { username, password, role };
+                if (normalizeLower(state.currentUsername) === normalizeLower(oldAcc.username)) {
+                    state.currentUsername = username;
+                    state.currentUserRole = role;
+                    sessionStorage.setItem('ops_auth_user', username);
+                    sessionStorage.setItem('ops_auth_role', role);
+                    updateWeeklyAuthUI();
+                }
+                showToast('success', 'Đã cập nhật tài khoản', `Tài khoản "${username}" (${role}) đã được lưu.`);
+            } else {
+                accounts.push({ username, password, role });
+                showToast('success', 'Đã thêm tài khoản', `Đã tạo tài khoản "${username}" với quyền ${role}.`);
+            }
+
+            saveUserAccountsList(accounts);
+            resetAccountForm();
+            renderAdminAccountsTable();
+        }
+
+        function deleteUserAccount(index) {
+            if (state.currentUserRole !== 'admin') return;
+            const accounts = loadUserAccounts();
+            const target = accounts[index];
+            if (!target) return;
+
+            const adminCount = accounts.filter(a => a.role === 'admin').length;
+            if (target.role === 'admin' && adminCount <= 1) {
+                showToast('error', 'Không thể xóa', 'Hệ thống cần giữ ít nhất 1 tài khoản quyền Admin.');
+                return;
+            }
+
+            const isSelf = normalizeLower(target.username) === normalizeLower(state.currentUsername);
+            accounts.splice(index, 1);
+            saveUserAccountsList(accounts);
+            showToast('success', 'Đã xóa tài khoản', `Đã xóa tài khoản "${target.username}".`);
+
+            if (isSelf) {
+                logoutLeader();
+                return;
+            }
+            resetAccountForm();
+            renderAdminAccountsTable();
+        }
+
+        function renderAdminAccountsTable() {
+            const tbody = document.getElementById('admin-accounts-tbody');
+            if (!tbody) return;
+            const accounts = loadUserAccounts();
+            tbody.innerHTML = accounts.map((acc, idx) => {
+                const roleBadge = acc.role === 'admin'
+                    ? `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 font-bold">Admin</span>`
+                    : `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-bold">Leader</span>`;
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                        <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(acc.username)}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-300">${escapeHtml(acc.password)}</td>
+                        <td class="py-2.5 px-3">${roleBadge}</td>
+                        <td class="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
+                            <button type="button" onclick="editUserAccount(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold">Sửa</button>
+                            <button type="button" onclick="deleteUserAccount(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 font-semibold">Xóa</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function exportWeeklyReportExcel() {
+            const tableEl = document.querySelector('#weekly-matrix-container table');
+            if (!tableEl || typeof XLSX === 'undefined') {
+                showToast('error', 'Không thể xuất Excel', 'Chưa có dữ liệu bảng Báo cáo Tuần để xuất.');
+                return;
+            }
+            const fYear = document.getElementById('weekly-filter-year')?.value || 'ALL';
+            const fMonth = document.getElementById('weekly-filter-month')?.value || 'ALL';
+            const wb = XLSX.utils.table_to_book(tableEl, { sheet: 'BaoCaoTuan' });
+            const fileName = `Bao_Cao_Tuan_${fYear}_${fMonth === 'ALL' ? 'AllMonths' : 'T' + fMonth}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showToast('success', 'Xuất Excel thành công', `Đã tải xuống tệp ${fileName}.`);
+        }
+
         const I18N = {
             vi: {
                 appTitle: 'Dashboard Chỉ Số & Portal Triển Khai',
@@ -722,6 +1085,10 @@
                 optAllYears: 'Tất cả các năm',
                 filterMonth: 'Tháng',
                 optAllMonths: 'Tất cả các tháng',
+                filterWeek: 'Tuần',
+                optAllWeeks: 'Tất cả các tuần',
+                filterContract: 'Hợp đồng',
+                optAllContract: 'Tất cả',
                 filterStaff: 'Nhân sự triển khai',
                 optAllStaff: 'Toàn team (4 nhân sự)',
                 filterStatus: 'Trạng thái triển khai',
@@ -784,6 +1151,10 @@
                 optAllYears: 'All Years',
                 filterMonth: 'Month',
                 optAllMonths: 'All Months',
+                filterWeek: 'Week',
+                optAllWeeks: 'All Weeks',
+                filterContract: 'Contract',
+                optAllContract: 'All',
                 filterStaff: 'Deployment Staff',
                 optAllStaff: 'All Team (4 Members)',
                 filterStatus: 'Deployment Status',
@@ -835,9 +1206,6 @@
             }
         };
 
-        // =========================================================================
-        // 2. UTILITY & PARSING HELPERS
-        // =========================================================================
         function normalizeStr(val) {
             if (val === null || val === undefined) return '';
             return String(val).trim();
@@ -852,10 +1220,10 @@
         }
 
         function normalizeEmail(val) {
-            const s = normalizeStr(val).toLowerCase();
+            const s = normalizeStr(val).replace(/[\u200B-\u200D\uFEFF]/g, '').toLowerCase();
             if (!s) return '';
             const match = s.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/);
-            return match ? match[0] : s.replace(/\s+/g, '');
+            return match ? match[0].trim() : s.replace(/\s+/g, '');
         }
 
         function extractAllEmails(val) {
@@ -863,7 +1231,7 @@
             if (!s) return [];
             const matches = s.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g);
             if (matches && matches.length > 0) {
-                return Array.from(new Set(matches));
+                return Array.from(new Set(matches.map(m => m.trim())));
             }
             const clean = s.replace(/\s+/g, '');
             return clean ? [clean] : [];
@@ -931,12 +1299,12 @@
         }
 
         function findColIndex(headers, candidates) {
-            const normHeaders = headers.map(h => normalizeUpper(h).replace(/\s+/g, ' '));
-            const plainHeaders = headers.map(h => removeAccents(h).toUpperCase().replace(/\s+/g, ' '));
-
+            const plainHeaders = (headers || []).map(h =>
+                removeAccents(normalizeStr(h)).toUpperCase().replace(/\s+/g, ' ')
+            );
             for (const cand of candidates) {
-                const target = normalizeUpper(cand).replace(/\s+/g, ' ');
-                const exactIdx = normHeaders.findIndex(h => h === target);
+                const targetPlain = removeAccents(cand).toUpperCase().replace(/\s+/g, ' ');
+                const exactIdx = plainHeaders.findIndex(h => h === targetPlain);
                 if (exactIdx !== -1) return exactIdx;
             }
             for (const cand of candidates) {
@@ -960,9 +1328,6 @@
             return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         }
 
-        // =========================================================================
-        // 3. DATA FETCHING & SYNCHRONIZATION
-        // =========================================================================
         async function fetchWithTimeout(url, timeoutMs = 4500) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -1309,6 +1674,10 @@
                 populateFilterDropdowns();
                 applyFilters();
                 renderPortal();
+                if (state.isLeaderLoggedIn) {
+                    populateWeeklyFilters();
+                    renderWeeklyReport();
+                }
                 updateSyncModalUI();
 
                 const lastSyncEl = document.getElementById('last-sync-badge');
@@ -1318,8 +1687,8 @@
                 const syncDot = document.getElementById('sync-dot');
                 if (syncDot) {
                     syncDot.className = failedSheets.length === 0
-                        ? 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900'
-                        : 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900';
+                        ? 'w-2 h-2 rounded-full bg-emerald-500'
+                        : 'w-2 h-2 rounded-full bg-amber-500';
                 }
 
                 if (succeededSheets.length > 0) {
@@ -1354,9 +1723,6 @@
             }
         }
 
-        // =========================================================================
-        // 4. LOOKUP RULES PROCESSING
-        // =========================================================================
         function detectHeaderRow(rows, keyColumnCandidates) {
             const maxScan = Math.min(rows.length, 15);
             for (let r = 0; r < maxScan; r++) {
@@ -1446,7 +1812,6 @@
                     const row = priceRows[i];
                     if (!row || row.length === 0) continue;
 
-                    // Quét toàn bộ email trong cả dòng (không phụ thuộc 1 cột)
                     const rowEmailsSet = new Set();
                     row.forEach(cell => {
                         const found = normalizeStr(cell)
@@ -1459,7 +1824,6 @@
                     if (emails.length === 0) continue;
 
                     let rawSetupDate = setupDateCol !== -1 ? normalizeStr(row[setupDateCol]) : '';
-                    // Nếu cột Ngày setup trống, kiểm tra nhanh xem dòng có chứa chuỗi ngày dd/mm/yyyy nào không
                     if (!rawSetupDate) {
                         for (let c = 0; c < row.length; c++) {
                             if (c === emailCol) continue;
@@ -1550,9 +1914,165 @@
             };
         }
 
-        // =========================================================================
-        // 5. DASHBOARD SHEETS NORMALIZATION & CUMULATIVE FORMULA
-        // =========================================================================
+        function processPortalSheet() {
+            const rows = state.rawSheets.portal || [];
+            const linksBundle = state.rawSheets.portalHtmlLinks || {};
+            const byCoord = linksBundle.byCoord || new Map();
+            const byText = linksBundle.byText || new Map();
+            const gidToName = linksBundle.gidToName || new Map();
+
+            const extractSheetGid = (rawUrl) => {
+                const u = normalizeStr(rawUrl);
+                if (!u) return '';
+                const hashMatch = u.match(/#gid=(\d+)/);
+                if (hashMatch) return hashMatch[1];
+                const queryMatch = u.match(/[?&]gid=(\d+)/);
+                return queryMatch ? queryMatch[1] : '';
+            };
+
+            const resolveFriendlyLinkLabel = (rawUrl, fallbackLabel) => {
+                const url = normalizeStr(rawUrl);
+                const cleanFallback = normalizeStr(fallbackLabel);
+                const gid = extractSheetGid(url);
+
+                if (gid && gidToName.size > 0) {
+                    const pubMatch = url.match(/(https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/[a-zA-Z0-9-_]+)\/pub/);
+                    const idMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+                    const docKey = pubMatch ? pubMatch[1] : (idMatch && !url.includes('/d/e/') ? idMatch[1] : '');
+                    const matchedName = docKey ? gidToName.get(`${docKey}_${gid}`) : '';
+                    if (matchedName) return matchedName;
+                }
+
+                if (cleanFallback && !/^https?:\/\//i.test(cleanFallback) && !/^www\./i.test(cleanFallback)) {
+                    return cleanFallback;
+                }
+
+                if (url) {
+                    try {
+                        const parsed = new URL(url);
+                        const lastSeg = parsed.pathname.split('/').filter(Boolean).pop() || '';
+                        if (lastSeg && lastSeg !== 'edit' && lastSeg !== 'view' && lastSeg !== 'pubhtml') {
+                            return decodeURIComponent(lastSeg).replace(/[-_]+/g, ' ');
+                        }
+                        return parsed.hostname.replace(/^www\./, '');
+                    } catch (e) {
+                        return cleanFallback || 'Mở tài liệu';
+                    }
+                }
+                return cleanFallback || 'Mở tài liệu';
+            };
+
+            if (!rows || rows.length === 0) {
+                state.portalItems = [];
+                return;
+            }
+
+            let hIdx = 0;
+            for (let r = 0; r < Math.min(rows.length, 10); r++) {
+                const row = rows[r] || [];
+                const idx = findColIndex(row, ['DỊCH VỤ', 'DANH MỤC', 'TÀI LIỆU', 'MỤC ĐÍCH']);
+                if (idx !== -1) {
+                    hIdx = r;
+                    break;
+                }
+            }
+
+            const headers = rows[hIdx] || [];
+            const idxService = findColIndex(headers, ['DỊCH VỤ', 'NHÓM DỊCH VỤ', 'SERVICE']) !== -1
+                ? findColIndex(headers, ['DỊCH VỤ', 'NHÓM DỊCH VỤ', 'SERVICE']) : 0;
+            const idxCategory = findColIndex(headers, ['DANH MỤC CHÍNH', 'DANH MỤC', 'CATEGORY']) !== -1
+                ? findColIndex(headers, ['DANH MỤC CHÍNH', 'DANH MỤC', 'CATEGORY']) : 1;
+            const idxDetail = findColIndex(headers, ['DANH MỤC CHI TIẾT', 'CHI TIẾT DANH MỤC', 'CHI TIẾT', 'SUBCATEGORY']) !== -1
+                ? findColIndex(headers, ['DANH MỤC CHI TIẾT', 'CHI TIẾT DANH MỤC', 'CHI TIẾT', 'SUBCATEGORY']) : 2;
+            const idxDocTitle = findColIndex(headers, ['TÊN TÀI LIỆU', 'TÀI LIỆU', 'TIÊU ĐỀ', 'DOCUMENT']) !== -1
+                ? findColIndex(headers, ['TÊN TÀI LIỆU', 'TÀI LIỆU', 'TIÊU ĐỀ', 'DOCUMENT']) : 3;
+            const idxPurpose = findColIndex(headers, ['MỤC ĐÍCH SỬ DỤNG', 'MỤC ĐÍCH', 'GHI CHÚ', 'MÔ TẢ', 'PURPOSE']) !== -1
+                ? findColIndex(headers, ['MỤC ĐÍCH SỬ DỤNG', 'MỤC ĐÍCH', 'GHI CHÚ', 'MÔ TẢ', 'PURPOSE']) : 4;
+            const idxLink = findColIndex(headers, ['LINK TÀI LIỆU', 'ĐƯỜNG DẪN', 'LINK', 'URL']) !== -1
+                ? findColIndex(headers, ['LINK TÀI LIỆU', 'ĐƯỜNG DẪN', 'LINK', 'URL']) : 5;
+
+            let lastService = 'Tổng hợp';
+            let lastCategory = 'Tài liệu chung';
+            const items = [];
+
+            for (let r = hIdx + 1; r < rows.length; r++) {
+                const row = rows[r];
+                if (!row || row.length === 0) continue;
+
+                const svcVal = normalizeStr(row[idxService]);
+                const catVal = normalizeStr(row[idxCategory]);
+                const detVal = normalizeStr(row[idxDetail]);
+                const docVal = normalizeStr(row[idxDocTitle]);
+                const purVal = idxPurpose >= 0 ? normalizeStr(row[idxPurpose]) : '';
+                const linkVal = idxLink >= 0 ? normalizeStr(row[idxLink]) : '';
+
+                if (svcVal) lastService = svcVal;
+                if (catVal) lastCategory = catVal;
+
+                if (!svcVal && !catVal && !detVal && !docVal && !purVal && !linkVal) continue;
+
+                let resolvedUrl = '';
+                let resolvedLabel = '';
+
+                if (/^https?:\/\//i.test(linkVal)) {
+                    resolvedUrl = linkVal;
+                    resolvedLabel = resolveFriendlyLinkLabel(linkVal, docVal || detVal);
+                }
+
+                if (!resolvedUrl && byCoord.size > 0) {
+                    const coordCandidates = [
+                        `${r}_${idxLink}`,
+                        `${r}_${idxDocTitle}`,
+                        `${r}_${idxDetail}`,
+                        `${r}_${idxCategory}`
+                    ];
+                    for (const cKey of coordCandidates) {
+                        const list = byCoord.get(cKey);
+                        if (list && list.length > 0) {
+                            resolvedUrl = list[0].url;
+                            resolvedLabel = resolveFriendlyLinkLabel(list[0].url, list[0].label || docVal || detVal);
+                            break;
+                        }
+                    }
+                }
+
+                if (!resolvedUrl && byText.size > 0) {
+                    const textCandidates = [linkVal, docVal, detVal, catVal, svcVal]
+                        .map(t => normalizeStr(t).replace(/\s+/g, ' ').toLowerCase())
+                        .filter(Boolean);
+                    for (const tKey of textCandidates) {
+                        const list = byText.get(tKey);
+                        if (list && list.length > 0) {
+                            resolvedUrl = list[0].url;
+                            resolvedLabel = resolveFriendlyLinkLabel(list[0].url, list[0].label || docVal || detVal);
+                            break;
+                        }
+                    }
+                }
+
+                if (!resolvedUrl && linkVal) {
+                    const urlMatch = linkVal.match(/(?:https?:\/\/|www\.|(?:docs|drive|sheets|sites|forms|slides)\.google\.com\/)[^\s"'<>]+/i);
+                    if (urlMatch) {
+                        const matched = urlMatch[0];
+                        resolvedUrl = matched.startsWith('http') ? matched : `https://${matched}`;
+                        resolvedLabel = resolveFriendlyLinkLabel(resolvedUrl, docVal || detVal);
+                    }
+                }
+
+                items.push({
+                    service: lastService,
+                    category: lastCategory,
+                    detail: detVal || docVal || 'Chi tiết tài liệu',
+                    docTitle: docVal || detVal || lastCategory,
+                    purpose: purVal,
+                    url: resolvedUrl,
+                    linkLabel: resolvedLabel || 'Mở tài liệu'
+                });
+            }
+
+            state.portalItems = items;
+        }
+
         function processDashboardSheets() {
             const combined = [];
             const sheetIds = ['sheet2026', 'sheet2025'];
@@ -1577,10 +2097,14 @@
                 const idxJobType = findColIndex(headers, ['CÔNG VIỆC']) !== -1
                     ? findColIndex(headers, ['CÔNG VIỆC']) : colLetterToIndex('Q');
 
+                const idxYear = colLetterToIndex('A');
+                const idxMonthCol = colLetterToIndex('B');
+                const idxWeekCol = colLetterToIndex('C');
+                const idxContractCheck = colLetterToIndex('S');
+
                 let idxStatus = findColIndex(headers, ['TRẠNG THÁI TRIỂN KHAI']);
                 if (idxStatus === -1) idxStatus = colLetterToIndex('V');
 
-                const idxYear = findColIndex(headers, ['NĂM']);
                 const idxCenter = findColIndex(headers, ['TRUNG TÂM KINH DOANH']);
                 const idxReceiveDate = findColIndex(headers, ['NGÀY TIẾP NHẬN TICKET', 'NGÀY TIẾP NHẬN']);
                 const idxStartDate = findColIndex(headers, ['NGÀY BẮT ĐẦU TRIỂN KHAI', 'NGÀY BẮT ĐẦU', 'NGÀY GIAO']);
@@ -1628,11 +2152,27 @@
                     let yearVal = idxYear !== -1 ? normalizeStr(row[idxYear]) : '';
                     if (!yearVal) yearVal = sourceMeta.yearDefault;
 
+                    const rawMonthB = idxMonthCol !== -1 ? normalizeStr(row[idxMonthCol]) : '';
+                    const monthFromB = extractMonthNumber(rawMonthB);
+                    const weekFromC = idxWeekCol !== -1 ? normalizeStr(row[idxWeekCol]) : '';
+
+                    const rawContractS = idxContractCheck !== -1 ? normalizeStr(row[idxContractCheck]) : '';
+                    const contractSLower = rawContractS.toLowerCase();
+                    const hasContract = (
+                        contractSLower === 'true' ||
+                        contractSLower === '✓' ||
+                        contractSLower === '✔' ||
+                        contractSLower === 'x' ||
+                        contractSLower === '1' ||
+                        contractSLower === 'có' ||
+                        contractSLower === 'co'
+                    );
+
                     const center = idxCenter !== -1 ? normalizeStr(row[idxCenter]) : '';
                     const receiveDateRaw = idxReceiveDate !== -1 ? normalizeStr(row[idxReceiveDate]) : '';
                     const receiveDate = parseDateFlexible(receiveDateRaw);
-                    const receiveMonth = receiveDate ? (receiveDate.getMonth() + 1) : extractMonthNumber(receiveDateRaw);
-
+                    const receiveMonth = monthFromB;
+                    const receiveWeek = weekFromC;
                     const startDate = idxStartDate !== -1 ? parseDateFlexible(row[idxStartDate]) : null;
                     const endDate = idxEndDate !== -1 ? parseDateFlexible(row[idxEndDate]) : null;
 
@@ -1694,9 +2234,13 @@
                         jobType,
                         status,
                         year: yearVal,
+                        monthRaw: rawMonthB,
                         receiveDate,
                         receiveDateRaw,
                         receiveMonth,
+                        receiveWeek,
+                        hasContract,
+                        rawContractS,
                         completeColRaw: rawCompleteCol,
                         completeMonthNum,
                         center,
@@ -1780,25 +2324,28 @@
             };
         }
 
-        // =========================================================================
-        // 6. FILTERING & KPI AGGREGATION
-        // =========================================================================
         function populateFilterDropdowns() {
             const prevYear = document.getElementById('filter-year').value;
             const prevMonth = document.getElementById('filter-month').value;
+            const prevWeekEl = document.getElementById('filter-week');
+            const prevWeek = prevWeekEl ? prevWeekEl.value : 'ALL';
             const prevStatus = document.getElementById('filter-status').value;
             const prevService = document.getElementById('filter-service').value;
             const prevCenter = document.getElementById('filter-center').value;
 
             const scopedRecords = state.allRecords.filter(r => ALLOWED_STAFF.includes(r.staffDeploy));
 
-            const years = new Set(['2026', '2025']);
+            const years = new Set();
+            const months = new Set();
+            const weeks = new Set();
             const statuses = new Set();
             const services = new Set();
             const centers = new Set();
 
             scopedRecords.forEach(r => {
-                if (r.year === '2026' || r.year === '2025') years.add(r.year);
+                if (r.year) years.add(r.year);
+                if (r.receiveMonth) months.add(r.receiveMonth);
+                if (r.receiveWeek) weeks.add(r.receiveWeek);
                 if (r.status) statuses.add(r.status);
                 if (r.service) services.add(r.service);
                 if (r.center) centers.add(r.center);
@@ -1807,17 +2354,25 @@
             const yearSel = document.getElementById('filter-year');
             yearSel.innerHTML = `<option value="ALL">${I18N[state.lang].optAllYears}</option>`;
             Array.from(years).sort((a, b) => b.localeCompare(a)).forEach(y => {
-                yearSel.innerHTML += `<option value="${y}">${y}</option>`;
+                yearSel.innerHTML += `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`;
             });
             if ([...yearSel.options].some(o => o.value === prevYear)) yearSel.value = prevYear;
 
             const monthSel = document.getElementById('filter-month');
             monthSel.innerHTML = `<option value="ALL">${I18N[state.lang].optAllMonths}</option>`;
-            for (let m = 1; m <= 12; m++) {
+            Array.from(months).sort((a, b) => a - b).forEach(m => {
                 const label = state.lang === 'vi' ? `Tháng ${m}` : `Month ${m}`;
                 monthSel.innerHTML += `<option value="${m}">${label}</option>`;
-            }
+            });
             if ([...monthSel.options].some(o => o.value === prevMonth)) monthSel.value = prevMonth;
+
+            if (prevWeekEl) {
+                prevWeekEl.innerHTML = `<option value="ALL">${I18N[state.lang].optAllWeeks}</option>`;
+                Array.from(weeks).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })).forEach(w => {
+                    prevWeekEl.innerHTML += `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`;
+                });
+                if ([...prevWeekEl.options].some(o => o.value === prevWeek)) prevWeekEl.value = prevWeek;
+            }
 
             const statusSel = document.getElementById('filter-status');
             statusSel.innerHTML = `<option value="ALL">${I18N[state.lang].optAllStatus}</option>`;
@@ -1844,6 +2399,10 @@
         function resetFilters() {
             document.getElementById('filter-year').value = 'ALL';
             document.getElementById('filter-month').value = 'ALL';
+            const weekSel = document.getElementById('filter-week');
+            if (weekSel) weekSel.value = 'ALL';
+            const contractSel = document.getElementById('filter-contract');
+            if (contractSel) contractSel.value = 'ALL';
             document.getElementById('filter-staff').value = 'ALL';
             document.getElementById('filter-status').value = 'ALL';
             document.getElementById('filter-service').value = 'ALL';
@@ -1862,6 +2421,10 @@
         function applyFilters() {
             const fYear = document.getElementById('filter-year').value;
             const fMonth = document.getElementById('filter-month').value;
+            const fWeekEl = document.getElementById('filter-week');
+            const fWeek = fWeekEl ? fWeekEl.value : 'ALL';
+            const fContractEl = document.getElementById('filter-contract');
+            const fContract = fContractEl ? fContractEl.value : 'ALL';
             const fStaff = document.getElementById('filter-staff').value;
             const fStatus = document.getElementById('filter-status').value;
             const fService = document.getElementById('filter-service').value;
@@ -1871,6 +2434,9 @@
                 if (!ALLOWED_STAFF.includes(rec.staffDeploy)) return false;
                 if (fYear !== 'ALL' && rec.year !== fYear) return false;
                 if (fMonth !== 'ALL' && rec.receiveMonth !== parseInt(fMonth, 10)) return false;
+                if (fWeek !== 'ALL' && rec.receiveWeek !== fWeek) return false;
+                if (fContract === 'YES' && !rec.hasContract) return false;
+                if (fContract === 'NO' && rec.hasContract) return false;
                 if (fStaff !== 'ALL' && rec.staffDeploy !== fStaff) return false;
                 if (fStatus !== 'ALL' && rec.status !== fStatus) return false;
                 if (fService !== 'ALL' && rec.service !== fService) return false;
@@ -1881,12 +2447,12 @@
             state.filteredRecords = filtered;
             state.currentPage = 1;
 
-            updateKPIsAndStaffCards(fMonth, fYear, fStaff, fService, fCenter, fStatus);
+            updateKPIsAndStaffCards(fMonth, fYear, fStaff, fService, fCenter, fStatus, fWeek, fContract);
             updateCharts();
             renderTable();
         }
 
-        function updateKPIsAndStaffCards(fMonth, fYear, fStaff, fService, fCenter, fStatus) {
+        function updateKPIsAndStaffCards(fMonth, fYear, fStaff, fService, fCenter, fStatus, fWeek = 'ALL', fContract = 'ALL') {
             const records = state.filteredRecords;
             const activeMonth = fMonth !== 'ALL' ? parseInt(fMonth, 10) : (new Date().getMonth() + 1);
             const activeYear = fYear !== 'ALL' ? fYear : String(new Date().getFullYear());
@@ -1901,28 +2467,25 @@
                 if (fService !== 'ALL' && r.service !== fService) return;
                 if (fCenter !== 'ALL' && r.center !== fCenter) return;
                 if (fStatus !== 'ALL' && r.status !== fStatus) return;
+                if (fContract === 'YES' && !r.hasContract) return;
+                if (fContract === 'NO' && r.hasContract) return;
 
-                if (r.receiveDate) {
-                    const mMatch = (r.receiveDate.getMonth() + 1) === activeMonth;
-                    const yMatch = fYear === 'ALL' ? String(r.receiveDate.getFullYear()) === activeYear : String(r.receiveDate.getFullYear()) === fYear;
-                    if (mMatch && yMatch) {
-                        const key = r.email || r.ticket || Math.random().toString();
-                        receivedEmails.add(key);
-                        perStaffReceived[owner].add(key);
-                    }
+                const mMatch = r.receiveMonth === activeMonth;
+                const yMatch = fYear === 'ALL' ? r.year === activeYear : r.year === fYear;
+                const wMatch = fWeek === 'ALL' || r.receiveWeek === fWeek;
+                if (mMatch && yMatch && wMatch) {
+                    const key = r.email || r.ticket || Math.random().toString();
+                    receivedEmails.add(key);
+                    perStaffReceived[owner].add(key);
                 }
             });
 
             document.getElementById('kpi-received-val').textContent = receivedEmails.size.toLocaleString('vi-VN');
+            const weekSuffixVi = fWeek !== 'ALL' ? ` • ${fWeek}` : '';
+            const weekSuffixEn = fWeek !== 'ALL' ? ` • ${fWeek}` : '';
             document.getElementById('kpi-received-sub').textContent = state.lang === 'vi'
-                ? `Tháng ${activeMonth}/${activeYear} (theo ngày tiếp nhận)`
-                : `Month ${activeMonth}/${activeYear} (by ticket received date)`;
-
-            const cumulativeRes = calculateCumulativeCustomers(fMonth, fYear, fStaff, fService, fCenter);
-            document.getElementById('kpi-cumulative-val').textContent = cumulativeRes.total.toLocaleString('vi-VN');
-            document.getElementById('kpi-cumulative-sub').textContent = state.lang === 'vi'
-                ? `Tích lũy tới Tháng ${cumulativeRes.targetMonth} (lọc trùng email)`
-                : `Cumulative up to Month ${cumulativeRes.targetMonth} (deduplicated)`;
+                ? `Tháng ${activeMonth}/${activeYear}${weekSuffixVi} (cột A/B/C)`
+                : `Month ${activeMonth}/${activeYear}${weekSuffixEn} (col A/B/C)`;
 
             const allocatedEmails = new Set();
             records.forEach(r => {
@@ -1958,6 +2521,16 @@
             const avgDays = validDurationCount > 0 ? (sumDays / validDurationCount).toFixed(1) : '0';
             document.getElementById('kpi-avgtime-val').textContent = avgDays;
 
+            const cumulativeRes = calculateCumulativeCustomers(fMonth, fYear, fStaff, fService, fCenter);
+            const cumValEl = document.getElementById('kpi-cumulative-val');
+            const cumSubEl = document.getElementById('kpi-cumulative-sub');
+            if (cumValEl) cumValEl.textContent = cumulativeRes.total.toLocaleString('vi-VN');
+            if (cumSubEl) {
+                cumSubEl.textContent = state.lang === 'vi'
+                    ? `Tích lũy tới Tháng ${cumulativeRes.targetMonth} (lọc trùng email)`
+                    : `Cumulative to Month ${cumulativeRes.targetMonth} (unique emails)`;
+            }
+
             renderStaffCards(perStaffReceived, cumulativeRes.perStaff, fStaff);
             updateSupplementarySlaSection(records);
         }
@@ -1972,12 +2545,7 @@
             if (elTotal) elTotal.textContent = totalTickets.toLocaleString('vi-VN');
             if (elDelta) elDelta.textContent = totalTickets === totalAllScoped ? '100% dữ liệu' : `${sharePct}% tổng số`;
 
-            let onTime = 0;
-            let late = 0;
-            let durSum = 0;
-            let durCnt = 0;
-            let inProgress = 0;
-            let overdueInProgress = 0;
+            let onTime = 0, late = 0, durSum = 0, durCnt = 0, inProgress = 0, overdueInProgress = 0;
 
             records.forEach(r => {
                 const st = r.status.toLowerCase();
@@ -2038,46 +2606,19 @@
 
             const groupStats = {};
             slaRules.forEach(g => {
-                groupStats[g.key] = {
-                    ...g,
-                    completed: 0,
-                    exceededOnTime: 0,
-                    exactOnTime: 0,
-                    watchDelay: 0,
-                    alarmDelay: 0,
-                    slaEvaluated: 0
-                };
+                groupStats[g.key] = { ...g, completed: 0, exceededOnTime: 0, exactOnTime: 0, watchDelay: 0, alarmDelay: 0, slaEvaluated: 0 };
             });
-            groupStats.other = {
-                key: 'other',
-                label: 'Các dịch vụ còn lại',
-                slaDays: 10,
-                slaTarget: '10 ngày',
-                completed: 0,
-                exceededOnTime: 0,
-                exactOnTime: 0,
-                watchDelay: 0,
-                alarmDelay: 0,
-                slaEvaluated: 0
-            };
+            groupStats.other = { key: 'other', label: 'Các dịch vụ còn lại', slaDays: 10, slaTarget: '10 ngày', completed: 0, exceededOnTime: 0, exactOnTime: 0, watchDelay: 0, alarmDelay: 0, slaEvaluated: 0 };
 
             records.forEach(r => {
                 const svcLower = removeAccents(r.service || '').toLowerCase();
                 const isEsmsFl = svcLower.includes('esmsfl') || svcLower.includes('esms fl') || svcLower.includes('esms flow') || svcLower.includes('esmsflow');
-                const matchedDef = isEsmsFl
-                    ? slaRules.find(g => g.key === 'esms_fl')
-                    : slaRules.find(g => g.match(svcLower));
+                const matchedDef = isEsmsFl ? slaRules.find(g => g.key === 'esms_fl') : slaRules.find(g => g.match(svcLower));
                 const bucket = matchedDef ? groupStats[matchedDef.key] : groupStats.other;
-
                 const stLower = removeAccents(r.status || '').toLowerCase();
-                const isCompletedStatus =
-                    stLower.includes('hoan tat') ||
-                    stLower.includes('dung tien do') ||
-                    stLower.includes('cham tien do');
+                const isCompletedStatus = stLower.includes('hoan tat') || stLower.includes('dung tien do') || stLower.includes('cham tien do');
 
-                if (isCompletedStatus) {
-                    bucket.completed++;
-                }
+                if (isCompletedStatus) bucket.completed++;
 
                 if (r.durationDays !== null) {
                     bucket.slaEvaluated++;
@@ -2126,10 +2667,8 @@
                     }
                 }
 
-                const detailTooltip = `Vượt tiến độ (<SLA): ${g.exceededOnTime} | Đúng tiến độ (=SLA): ${g.exactOnTime} | Cần theo dõi (>SLA, ≤+7d): ${g.watchDelay} | Đáng báo động (>+7d): ${g.alarmDelay}`;
-
                 return `
-                    <tr title="${escapeHtml(detailTooltip)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                         <td class="py-3.5 px-5 font-bold text-slate-900 dark:text-white whitespace-nowrap">${escapeHtml(g.label)}</td>
                         <td class="py-3.5 px-5 font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">${g.completed.toLocaleString('vi-VN')}</td>
                         <td class="py-3.5 px-5 text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(g.slaTarget)}</td>
@@ -2207,9 +2746,6 @@
             }).join('');
         }
 
-        // =========================================================================
-        // 7. CHARTS RENDERING
-        // =========================================================================
         function getServiceSlaDaysForRecord(serviceName) {
             const s = removeAccents(serviceName || '').toLowerCase();
             if (s.includes('brandname') || s.includes('sms')) return 30;
@@ -2259,40 +2795,25 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: {
-                            ticks: { color: textColor, font: { size: 11, family: 'Inter' } },
-                            grid: { display: false }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            ticks: { color: textColor, precision: 0, font: { size: 11, family: 'Inter' } },
-                            grid: { color: gridColor }
-                        }
+                        x: { ticks: { color: textColor, font: { size: 11, family: 'Inter' } }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { color: textColor, precision: 0, font: { size: 11, family: 'Inter' } }, grid: { color: gridColor } }
                     }
                 }
             });
 
-            // Phân loại tương phản Đúng tiến độ / Chậm tiến độ dựa trên trạng thái & số ngày hoàn tất so với SLA
-            let onTime = 0;
-            let late = 0;
-            let pendingOrOther = 0;
+            let onTime = 0, late = 0, pendingOrOther = 0;
 
             state.filteredRecords.forEach(r => {
                 const stPlain = removeAccents(r.status || '').toLowerCase().replace(/\s+/g, ' ').trim();
                 const slaDays = getServiceSlaDaysForRecord(r.service);
 
-                if (stPlain === 'dung tien do' || stPlain.includes('vuot tien do')) {
-                    onTime++;
-                } else if (stPlain === 'cham tien do') {
-                    late++;
-                } else if (r.durationDays !== null) {
+                if (stPlain === 'dung tien do' || stPlain.includes('vuot tien do')) onTime++;
+                else if (stPlain === 'cham tien do') late++;
+                else if (r.durationDays !== null) {
                     if (r.durationDays <= slaDays) onTime++;
                     else late++;
-                } else if (stPlain.includes('hoan tat')) {
-                    onTime++;
-                } else {
-                    pendingOrOther++;
-                }
+                } else if (stPlain.includes('hoan tat')) onTime++;
+                else pendingOrOther++;
             });
 
             const evaluatedTotal = onTime + late;
@@ -2300,9 +2821,7 @@
             const latePct = evaluatedTotal > 0 ? ((late / evaluatedTotal) * 100).toFixed(1) : '0.0';
 
             const badgeEl = document.getElementById('chart-progress-contrast-badge');
-            if (badgeEl) {
-                badgeEl.textContent = `${onTimePct}% Đúng / ${latePct}% Chậm`;
-            }
+            if (badgeEl) badgeEl.textContent = `${onTimePct}% Đúng / ${latePct}% Chậm`;
 
             const progressCtx = document.getElementById('progressChart').getContext('2d');
             if (state.charts.progress) state.charts.progress.destroy();
@@ -2350,21 +2869,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     cutout: '66%',
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label(ctx) {
-                                    const val = ctx.parsed || 0;
-                                    if (ctx.dataIndex === 0 || ctx.dataIndex === 1) {
-                                        const pct = evaluatedTotal > 0 ? ((val / evaluatedTotal) * 100).toFixed(1) : '0.0';
-                                        return ` ${ctx.label}: ${val.toLocaleString('vi-VN')} (${pct}% nhóm đánh giá)`;
-                                    }
-                                    return ` ${ctx.label}: ${val.toLocaleString('vi-VN')}`;
-                                }
-                            }
-                        }
-                    }
+                    plugins: { legend: { display: false } }
                 },
                 plugins: [centerContrastPlugin]
             });
@@ -2391,9 +2896,6 @@
             `;
         }
 
-        // =========================================================================
-        // 8. DETAILED DEPLOYMENT TABLE
-        // =========================================================================
         function renderTable() {
             const tableSearchEl = document.getElementById('table-search');
             const searchQuery = normalizeLower(tableSearchEl ? tableSearchEl.value : '');
@@ -2424,9 +2926,7 @@
 
             const total = displayRecords.length;
             const tableRowCountEl = document.getElementById('table-row-count');
-            if (tableRowCountEl) {
-                tableRowCountEl.textContent = `${total.toLocaleString('vi-VN')} bản ghi`;
-            }
+            if (tableRowCountEl) tableRowCountEl.textContent = `${total.toLocaleString('vi-VN')} bản ghi`;
 
             const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
             if (state.currentPage > totalPages) state.currentPage = totalPages;
@@ -2474,19 +2974,13 @@
                                 <td class="py-3 px-4 font-mono text-xs font-bold text-brand-600 dark:text-brand-400 whitespace-nowrap">${escapeHtml(r.ticket || '-')}</td>
                                 <td class="py-3 px-4 font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">${escapeHtml(r.emailRaw || '-')}</td>
                                 <td class="py-3 px-4 text-slate-700 dark:text-slate-300 max-w-[220px] truncate" title="${escapeHtml(r.service)}">${escapeHtml(r.service || '-')}</td>
-                                <td class="py-3 px-4 whitespace-nowrap">
-                                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHtml(r.staffDeploy)}</span>
-                                </td>
-                                <td class="py-3 px-4 whitespace-nowrap">
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusBadge}">${escapeHtml(r.status || '-')}</span>
-                                </td>
+                                <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHtml(r.staffDeploy)}</span></td>
+                                <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusBadge}">${escapeHtml(r.status || '-')}</span></td>
                                 <td class="py-3 px-4 text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">${escapeHtml(r.year)}</td>
                                 <td class="py-3 px-4 text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">${escapeHtml(r.center || '-')}</td>
                                 <td class="py-3 px-4 whitespace-nowrap bg-indigo-50/30 dark:bg-indigo-950/15">${priceBadge}</td>
                                 <td class="py-3 px-4 whitespace-nowrap bg-indigo-50/30 dark:bg-indigo-950/15">${contractBadge}</td>
-                                <td class="py-3 px-4 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                                    ${r.durationDays !== null ? `${r.durationDays} ngày` : '-'}
-                                </td>
+                                <td class="py-3 px-4 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">${r.durationDays !== null ? `${r.durationDays} ngày` : '-'}</td>
                             </tr>
                         `;
                     }).join('');
@@ -2520,157 +3014,280 @@
             state.activeModule = moduleName;
             const dashSec = document.getElementById('module-dashboard');
             const portalSec = document.getElementById('module-portal');
+            const weeklySec = document.getElementById('module-weekly');
             const tabDash = document.getElementById('tab-dashboard');
             const tabPortal = document.getElementById('tab-portal');
+            const tabWeekly = document.getElementById('tab-weekly');
 
             const activeClasses = ['bg-white', 'dark:bg-slate-700', 'text-brand-600', 'dark:text-brand-300', 'shadow-sm'];
             const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white'];
 
+            [dashSec, portalSec, weeklySec].forEach(sec => { if (sec) sec.classList.add('hidden'); });
+            [tabDash, tabPortal, tabWeekly].forEach(tab => {
+                if (tab) {
+                    tab.classList.remove(...activeClasses);
+                    tab.classList.add(...inactiveClasses);
+                }
+            });
+
             if (moduleName === 'portal') {
-                if (dashSec) dashSec.classList.add('hidden');
                 if (portalSec) portalSec.classList.remove('hidden');
                 if (tabPortal) {
                     tabPortal.classList.remove(...inactiveClasses);
                     tabPortal.classList.add(...activeClasses);
                 }
-                if (tabDash) {
-                    tabDash.classList.remove(...activeClasses);
-                    tabDash.classList.add(...inactiveClasses);
-                }
                 renderPortal();
+            } else if (moduleName === 'weekly') {
+                if (weeklySec) weeklySec.classList.remove('hidden');
+                if (tabWeekly) {
+                    tabWeekly.classList.remove(...inactiveClasses);
+                    tabWeekly.classList.add(...activeClasses);
+                }
+                updateWeeklyAuthUI();
+                if (state.isLeaderLoggedIn) {
+                    populateWeeklyFilters();
+                    renderWeeklyReport();
+                    if (state.currentUserRole === 'admin') {
+                        renderAdminAccountsTable();
+                    }
+                }
             } else {
-                if (portalSec) portalSec.classList.add('hidden');
                 if (dashSec) dashSec.classList.remove('hidden');
                 if (tabDash) {
                     tabDash.classList.remove(...inactiveClasses);
                     tabDash.classList.add(...activeClasses);
                 }
-                if (tabPortal) {
-                    tabPortal.classList.remove(...activeClasses);
-                    tabPortal.classList.add(...inactiveClasses);
-                }
             }
         }
 
-        function processPortalSheet() {
-            const rows = state.rawSheets.portal || [];
-            const linkStore = state.rawSheets.portalHtmlLinks || { byCoord: new Map(), byText: new Map(), gidToName: new Map() };
-            const items = [
-                {
-                    service: 'Tra cứu & Nghiệp vụ chung',
-                    category: 'Hợp đồng & Giá',
-                    detail: 'Tra cứu trạng thái HĐ',
-                    docTitle: 'Bảng theo dõi FL HD - VHTS (Sale & CS xác nhận)',
-                    purpose: 'Tra cứu trạng thái xác nhận hợp đồng từ Sale, CS và trạng thái hoàn tất hợp đồng của khách hàng.',
-                    linkLabel: 'FL HD - VHTS',
-                    url: 'https://docs.google.com/spreadsheets/d/1l9FqDK2AUQ2EtwpVpAfNauHx6NaqNQr-g3DDf6QK3gc/edit?gid=127272856#gid=127272856'
-                }
-            ];
+        function normalizeWeeklyCenter(rawCenter) {
+            const c = normalizeStr(rawCenter);
+            if (!c) return 'Khác';
+            const upper = removeAccents(c).toUpperCase().trim();
+            if (upper === 'HCM' || upper === 'VHTS' || upper.includes('HO CHI MINH')) {
+                return 'HCM';
+            }
+            return c;
+        }
 
-            if (rows.length > 0) {
-                const hIdx = detectHeaderRow(rows, ['DỊCH VỤ', 'DANH MỤC', 'TÀI LIỆU', 'MỤC ĐÍCH']);
-                const headers = rows[hIdx] || [];
-                const idxSvc = findColIndex(headers, ['DỊCH VỤ', 'NHÓM DỊCH VỤ']);
-                const idxCat = findColIndex(headers, ['DANH MỤC']);
-                const idxSubCat = findColIndex(headers, ['DANH MỤC CHI TIẾT', 'CHI TIẾT']);
-                const idxTitle = findColIndex(headers, ['TÊN TÀI LIỆU', 'TÀI LIỆU', 'BIỂU MẪU', 'NỘI DUNG']);
-                const idxPurpose = findColIndex(headers, ['MỤC ĐÍCH', 'MÔ TẢ', 'GHI CHÚ']);
-                const idxLink = findColIndex(headers, ['LINK', 'ĐƯỜNG DẪN', 'URL', 'TÀI LIỆU']);
+        function populateWeeklyFilters() {
+            const yearSel = document.getElementById('weekly-filter-year');
+            const monthSel = document.getElementById('weekly-filter-month');
+            if (!yearSel || !monthSel) return;
 
-                const cSvc = idxSvc !== -1 ? idxSvc : 0;
-                const cCat = idxCat !== -1 ? idxCat : 1;
-                const cSub = idxSubCat !== -1 ? idxSubCat : 2;
-                const cPurpose = idxPurpose !== -1 ? idxPurpose : 3;
-                const cLink = idxLink !== -1 ? idxLink : (headers.length > 4 ? 4 : 3);
+            const prevYear = yearSel.value;
+            const prevMonth = monthSel.value;
 
-                let lastService = '';
-                let lastCategory = '';
+            const years = new Set();
+            const months = new Set();
+            state.allRecords.forEach(r => {
+                if (r.year) years.add(r.year);
+                if (r.receiveMonth) months.add(r.receiveMonth);
+            });
 
-                const extractSheetDocName = (url) => {
-                    if (!url || !linkStore.gidToName) return '';
-                    const pubMatch = url.match(/(https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/[a-zA-Z0-9-_]+)/);
-                    const idMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-                    const gidMatch = url.match(/[?#&]gid=(\d+)/);
-                    const docKey = pubMatch ? pubMatch[1] : (idMatch && !url.includes('/d/e/') ? idMatch[1] : '');
-                    const gid = gidMatch ? gidMatch[1] : '';
-                    if (docKey && gid && linkStore.gidToName.has(`${docKey}_${gid}`)) {
-                        return linkStore.gidToName.get(`${docKey}_${gid}`);
-                    }
-                    return '';
-                };
+            yearSel.innerHTML = `<option value="ALL">Tất cả năm</option>`;
+            Array.from(years).sort((a, b) => b.localeCompare(a)).forEach(y => {
+                yearSel.innerHTML += `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`;
+            });
+            if ([...yearSel.options].some(o => o.value === prevYear)) yearSel.value = prevYear;
 
-                for (let r = hIdx + 1; r < rows.length; r++) {
-                    const row = rows[r];
-                    if (!row || row.length === 0) continue;
+            monthSel.innerHTML = `<option value="ALL">Tất cả tháng</option>`;
+            Array.from(months).sort((a, b) => a - b).forEach(m => {
+                monthSel.innerHTML += `<option value="${m}">Tháng ${m}</option>`;
+            });
+            if ([...monthSel.options].some(o => o.value === prevMonth)) monthSel.value = prevMonth;
+        }
 
-                    const rawSvc = normalizeStr(row[cSvc]);
-                    const rawCat = normalizeStr(row[cCat]);
-                    const rawSub = normalizeStr(row[cSub]);
-                    const rawTitle = idxTitle !== -1 && idxTitle !== cSub ? normalizeStr(row[idxTitle]) : '';
-                    const rawPurpose = cPurpose !== cLink ? normalizeStr(row[cPurpose]) : '';
-                    const rawLinkCell = normalizeStr(row[cLink]);
+        function renderWeeklyReport() {
+            if (!state.isLeaderLoggedIn) {
+                updateWeeklyAuthUI();
+                return;
+            }
+            const container = document.getElementById('weekly-matrix-container');
+            if (!container) return;
 
-                    if (!rawSvc && !rawCat && !rawSub && !rawTitle && !rawLinkCell) continue;
+            const fYear = document.getElementById('weekly-filter-year')?.value || 'ALL';
+            const fMonth = document.getElementById('weekly-filter-month')?.value || 'ALL';
 
-                    if (rawSvc) lastService = rawSvc;
-                    if (rawCat) lastCategory = rawCat;
+            const scopedRows = state.allRecords.filter(r => {
+                if (fYear !== 'ALL' && r.year !== fYear) return false;
+                if (fMonth !== 'ALL' && r.receiveMonth !== parseInt(fMonth, 10)) return false;
+                return true;
+            });
 
-                    const service = lastService || 'Tài liệu chung';
-                    const category = rawCat || lastCategory || 'Danh mục chung';
-                    const detail = rawSub || 'Chi tiết tài liệu';
+            const weekSet = new Set();
+            scopedRows.forEach(r => {
+                if (r.receiveWeek) weekSet.add(r.receiveWeek);
+            });
+            const weeks = Array.from(weekSet).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
 
-                    let resolvedUrl = '';
-                    let resolvedLabel = '';
-
-                    for (let c = 0; c < row.length; c++) {
-                        const cellVal = normalizeStr(row[c]);
-                        if (/^https?:\/\//i.test(cellVal)) {
-                            resolvedUrl = cellVal;
-                            break;
-                        }
-                        const coordKey = `${r}_${c}`;
-                        if (linkStore.byCoord && linkStore.byCoord.has(coordKey)) {
-                            const found = linkStore.byCoord.get(coordKey)[0];
-                            if (found && found.url) {
-                                resolvedUrl = found.url;
-                                resolvedLabel = found.label || cellVal;
-                                break;
-                            }
-                        }
-                    }
-
-                    if (!resolvedUrl && linkStore.byText) {
-                        const candidates = [rawLinkCell, rawTitle, rawSub, rawCat].filter(Boolean);
-                        for (const cand of candidates) {
-                            const key = cand.replace(/\s+/g, ' ').toLowerCase();
-                            if (linkStore.byText.has(key)) {
-                                const found = linkStore.byText.get(key)[0];
-                                if (found && found.url) {
-                                    resolvedUrl = found.url;
-                                    resolvedLabel = found.label || cand;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-
-                    const docTitle = rawTitle || (rawLinkCell && !/^https?:\/\//i.test(rawLinkCell) ? rawLinkCell : '') || rawSub || category;
-                    const tabSheetName = extractSheetDocName(resolvedUrl);
-                    const linkLabel = tabSheetName || (resolvedLabel && !/^https?:\/\//i.test(resolvedLabel) ? resolvedLabel : '') || docTitle;
-
-                    items.push({
-                        service,
-                        category,
-                        detail,
-                        docTitle,
-                        purpose: rawPurpose,
-                        linkLabel,
-                        url: resolvedUrl
-                    });
-                }
+            if (weeks.length === 0) {
+                container.innerHTML = `<div class="p-10 text-center text-xs text-slate-500 dark:text-slate-400">Không có dữ liệu tuần (cột C) cho bộ lọc hiện tại.</div>`;
+                return;
             }
 
-            state.portalItems = items;
+            const preferredCenters = ['HCM', 'OMI', 'HN'];
+            const extraCenters = new Set();
+            scopedRows.forEach(r => {
+                const c = normalizeWeeklyCenter(r.center);
+                if (!preferredCenters.includes(c)) extraCenters.add(c);
+            });
+            const centers = [...preferredCenters, ...Array.from(extraCenters).sort()];
+
+            const reportRowsDef = [
+                { key: 'kh_tiep_nhan', group: 'TRIỂN KHAI MỚI', label: 'SL KH Tiếp nhận Triển Khai', bold: true },
+                { key: 'hop_dong', group: 'Hợp đồng', label: 'Hợp đồng', bold: true },
+                { key: 'khong_trien_khai', group: 'KHÔNG Triển khai', label: 'Không triển khai (Cột Q)', bold: true },
+                { key: 'svc_dinh_danh', group: 'Triển khai', label: 'Định danh', match: s => s.includes('dinh danh') },
+                { key: 'svc_brandname', group: 'Triển khai', label: 'Brandname', match: s => s.includes('brandname') && !s.includes('chung') },
+                { key: 'svc_brandname_oa_chung', group: 'Triển khai', label: 'Brandname chung / OA chung', match: s => (s.includes('brandname') || s.includes('oa')) && s.includes('chung') },
+                { key: 'svc_oa_5_sao', group: 'Triển khai', label: 'OA 5*', match: s => s.includes('oa') && (s.includes('5*') || s.includes('5 *') || s.includes('5 sao')) },
+                { key: 'svc_xac_thuc_oa', group: 'Triển khai', label: 'Xác thực OA', match: s => s.includes('xac thuc') && s.includes('oa') },
+                { key: 'svc_zbs', group: 'Triển khai', label: 'Thiết lập hệ thống gửi tin ZBS', match: s => s.includes('zbs') },
+                { key: 'svc_setup_oa', group: 'Triển khai', label: 'Setup OA', match: s => (s.includes('setup') || s.includes('set up')) && s.includes('oa') },
+                { key: 'svc_oa_5m', group: 'Triển khai', label: 'OA 5 M', match: s => s.includes('oa') && (s.includes('5 m') || s.includes('5m')) },
+                { key: 'svc_viber_chung', group: 'Triển khai', label: 'Viber chung', match: s => s.includes('viber') && s.includes('chung') },
+                { key: 'svc_viber_rieng', group: 'Triển khai', label: 'Viber riêng', match: s => s.includes('viber') && s.includes('rieng') },
+                { key: 'svc_qr_lead', group: 'Triển khai', label: 'Qr Lead', match: s => s.includes('qr lead') || s.includes('qrlead') },
+                { key: 'svc_esms_fl', group: 'Triển khai', label: 'eSMSFlow', match: s => s.includes('esms') },
+                { key: 'svc_mini_app', group: 'Triển khai', label: 'Mini App', match: s => s.includes('mini app') || s.includes('miniapp') },
+                { key: 'svc_zalo_advance', group: 'Triển khai', label: 'Zalo Advance', match: s => s.includes('zalo') && s.includes('advance') },
+                { key: 'svc_zalo_business', group: 'Triển khai', label: 'Zalo Business', match: s => s.includes('zalo') && s.includes('business') },
+                { key: 'svc_p_zalo', group: 'Triển khai', label: 'P-zalo', match: s => s.includes('p-zalo') || s.includes('pzalo') },
+                { key: 'svc_tong_dai', group: 'Triển khai', label: 'Tổng Đài', match: s => s.includes('omi') },
+                { key: 'svc_tag_3', group: 'Triển khai', label: 'Tư vấn tag 3', match: s => s.includes('tag 3') || s.includes('tag3') },
+                { key: 'svc_kich_ban_esms', group: 'Triển khai', label: 'Tư vấn kịch bản esms FL', match: s => s.includes('kich ban') }
+            ];
+
+            const weekStats = {};
+            weeks.forEach(w => {
+                weekStats[w] = {};
+                centers.forEach(c => {
+                    weekStats[w][c] = { kh_tiep_nhan: new Set() };
+                    reportRowsDef.forEach(def => {
+                        if (def.key !== 'kh_tiep_nhan') weekStats[w][c][def.key] = 0;
+                    });
+                });
+            });
+
+            scopedRows.forEach(r => {
+                const w = r.receiveWeek;
+                if (!w || !weekStats[w]) return;
+                const c = normalizeWeeklyCenter(r.center);
+                if (!weekStats[w][c]) return;
+
+                const cellBucket = weekStats[w][c];
+                const jobPlain = removeAccents(r.jobType || '').toLowerCase().trim();
+                const svcPlain = removeAccents(r.service || '').toLowerCase().trim();
+                const isFourStaff = ALLOWED_STAFF.includes(r.staffReceive) || ALLOWED_STAFF.includes(r.staffDeploy);
+
+                if (isFourStaff) {
+                    const emails = extractAllEmails(r.emailRaw || r.email);
+                    if (emails.length > 0) {
+                        emails.forEach(em => cellBucket.kh_tiep_nhan.add(em));
+                    } else if (r.ticket) {
+                        cellBucket.kh_tiep_nhan.add(`ticket:${r.ticket.toLowerCase().trim()}`);
+                    }
+                }
+
+                if (r.hasContract) {
+                    cellBucket.hop_dong += 1;
+                }
+
+                const jobCompact = jobPlain.replace(/[^a-z0-9]/g, '');
+                const isFlHdJob = jobPlain.includes('fl hd') || jobCompact.includes('flhd');
+                const tongDaiDef = reportRowsDef.find(d => d.key === 'svc_tong_dai');
+                const isTongDaiSvc = Boolean(tongDaiDef && tongDaiDef.match && tongDaiDef.match(svcPlain));
+
+                if (jobPlain.includes('khong trien khai') || jobCompact.includes('khongtrienkhai')) {
+                    cellBucket.khong_trien_khai += 1;
+                    if (isTongDaiSvc) {
+                        cellBucket.svc_tong_dai += 1;
+                    }
+                } else if (jobPlain.includes('trien khai') || jobCompact.includes('trienkhai')) {
+                    for (const def of reportRowsDef) {
+                        if (def.group === 'Triển khai' && def.match && def.match(svcPlain)) {
+                            cellBucket[def.key] += 1;
+                        }
+                    }
+                } else if (isFlHdJob && isTongDaiSvc) {
+                    cellBucket.svc_tong_dai += 1;
+                }
+            });
+
+            const getMetricVal = (w, c, key) => {
+                const bucket = weekStats[w]?.[c];
+                if (!bucket) return 0;
+                if (key === 'kh_tiep_nhan') return bucket.kh_tiep_nhan.size;
+                return bucket[key] || 0;
+            };
+
+            const getWeekTotalVal = (w, key) => {
+                if (key === 'kh_tiep_nhan') {
+                    const uniq = new Set();
+                    centers.forEach(c => {
+                        weekStats[w]?.[c]?.kh_tiep_nhan?.forEach(k => uniq.add(k));
+                    });
+                    return uniq.size;
+                }
+                let sum = 0;
+                centers.forEach(c => {
+                    sum += (weekStats[w]?.[c]?.[key] || 0);
+                });
+                return sum;
+            };
+
+            let headerRow1 = `
+                <th class="sticky-col-1 py-2.5 px-3 text-left font-bold text-slate-900 dark:text-slate-100 bg-emerald-100 dark:bg-emerald-950 border-r border-b border-slate-300 dark:border-slate-700 sticky left-0 min-w-[140px]">Nhóm</th>
+                <th class="sticky-col-2 py-2.5 px-3 text-left font-bold text-slate-900 dark:text-slate-100 bg-emerald-100 dark:bg-emerald-950 border-r border-b border-slate-300 dark:border-slate-700 sticky left-[140px] min-w-[230px]">Chỉ tiêu</th>
+            `;
+            let headerRow2 = `
+                <th class="sticky-col-1 py-1.5 px-3 bg-slate-100 dark:bg-slate-900 border-r border-b border-slate-300 dark:border-slate-700 sticky left-0"></th>
+                <th class="sticky-col-2 py-1.5 px-3 bg-slate-100 dark:bg-slate-900 border-r border-b border-slate-300 dark:border-slate-700 sticky left-[140px]"></th>
+            `;
+
+            weeks.forEach((w, idx) => {
+                const isPink = idx % 2 === 1;
+                const grpBg = isPink ? 'bg-rose-100 dark:bg-rose-950' : 'bg-emerald-100 dark:bg-emerald-950';
+                const totalBg = 'bg-amber-100 dark:bg-amber-950';
+                headerRow1 += `<th colspan="${centers.length}" class="py-2 px-3 text-center font-extrabold text-slate-900 dark:text-white ${grpBg} border-r border-b border-slate-300 dark:border-slate-700">${escapeHtml(w)}</th>`;
+                headerRow1 += `<th rowspan="2" class="py-2 px-3 text-center font-extrabold text-rose-600 dark:text-rose-400 ${totalBg} border-r border-b border-slate-300 dark:border-slate-700 whitespace-nowrap">Tổng ${escapeHtml(w)}</th>`;
+
+                centers.forEach(c => {
+                    headerRow2 += `<th class="py-1.5 px-2.5 text-right font-bold text-xs text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-900 border-r border-b border-slate-300 dark:border-slate-700 whitespace-nowrap">${escapeHtml(c)}</th>`;
+                });
+            });
+
+            const bodyRowsHtml = reportRowsDef.map(def => {
+                const rowClass = def.bold ? 'font-bold bg-slate-50/70 dark:bg-slate-900/60' : 'font-medium bg-white dark:bg-slate-950';
+                const colSolidBg = def.bold ? 'bg-slate-50 dark:bg-slate-900' : 'bg-white dark:bg-slate-950';
+                let tds = `
+                    <td class="sticky-col-1 py-2 px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 ${colSolidBg} border-r border-b border-slate-200 dark:border-slate-800 sticky left-0 whitespace-nowrap">${escapeHtml(def.group)}</td>
+                    <td class="sticky-col-2 py-2 px-3 text-xs ${def.bold ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-200'} ${colSolidBg} border-r border-b border-slate-200 dark:border-slate-800 sticky left-[140px] whitespace-nowrap">${escapeHtml(def.label)}</td>
+                `;
+
+                weeks.forEach(w => {
+                    centers.forEach(c => {
+                        const val = getMetricVal(w, c, def.key);
+                        tds += `<td class="py-2 px-2.5 text-right text-xs text-slate-700 dark:text-slate-200 border-r border-b border-slate-200 dark:border-slate-800 tabular-nums">${val.toLocaleString('vi-VN')}</td>`;
+                    });
+                    const weekTotal = getWeekTotalVal(w, def.key);
+                    tds += `<td class="py-2 px-3 text-right text-xs font-extrabold text-rose-600 dark:text-rose-400 bg-amber-50 dark:bg-amber-950/60 border-r border-b border-slate-200 dark:border-slate-800 tabular-nums">${weekTotal.toLocaleString('vi-VN')}</td>`;
+                });
+
+                return `<tr class="${rowClass} hover:bg-indigo-50/40 dark:hover:bg-slate-800/60 transition-colors">${tds}</tr>`;
+            }).join('');
+
+            container.innerHTML = `
+                <table class="w-full text-left">
+                    <thead>
+                        <tr>${headerRow1}</tr>
+                        <tr>${headerRow2}</tr>
+                    </thead>
+                    <tbody>${bodyRowsHtml}</tbody>
+                </table>
+            `;
+            lucide.createIcons();
         }
 
         function clearPortalSearch() {
@@ -2684,21 +3301,15 @@
 
         function togglePortalServiceExpand(svcName, event) {
             if (event) event.stopPropagation();
-            if (state.expandedPortalServices.has(svcName)) {
-                state.expandedPortalServices.delete(svcName);
-            } else {
-                state.expandedPortalServices.add(svcName);
-            }
+            if (state.expandedPortalServices.has(svcName)) state.expandedPortalServices.delete(svcName);
+            else state.expandedPortalServices.add(svcName);
             renderPortal();
         }
 
         function togglePortalCategoryExpand(catKey, event) {
             if (event) event.stopPropagation();
-            if (state.expandedPortalCategories.has(catKey)) {
-                state.expandedPortalCategories.delete(catKey);
-            } else {
-                state.expandedPortalCategories.add(catKey);
-            }
+            if (state.expandedPortalCategories.has(catKey)) state.expandedPortalCategories.delete(catKey);
+            else state.expandedPortalCategories.add(catKey);
             renderPortal();
         }
 
@@ -2720,12 +3331,8 @@
             state.selectedPortalService = svc;
             state.selectedPortalCategory = cat;
             state.selectedPortalDetail = detail;
-            if (svc && svc !== 'ALL') {
-                state.expandedPortalServices.add(svc);
-            }
-            if (svc && svc !== 'ALL' && cat && cat !== 'ALL') {
-                state.expandedPortalCategories.add(`${svc}|||${cat}`);
-            }
+            if (svc && svc !== 'ALL') state.expandedPortalServices.add(svc);
+            if (svc && svc !== 'ALL' && cat && cat !== 'ALL') state.expandedPortalCategories.add(`${svc}|||${cat}`);
             renderPortal();
         }
 
@@ -2753,19 +3360,12 @@
 
             const matchesPortalItem = (item) => {
                 if (!rawQuery) return true;
-                const haystack = [
-                    item.service,
-                    item.category,
-                    item.detail,
-                    item.docTitle,
-                    item.purpose,
-                    item.linkLabel
-                ].filter(Boolean).join(' ').toLowerCase();
+                const haystack = [item.service, item.category, item.detail, item.docTitle, item.purpose, item.linkLabel]
+                    .filter(Boolean).join(' ').toLowerCase();
                 if (haystack.includes(rawQuery)) return true;
                 return removeAccents(haystack).includes(plainQuery);
             };
 
-            // Xây dựng cấu trúc cây Dịch vụ -> Danh mục -> Danh mục chi tiết
             const treeMap = new Map();
             const serviceOrder = [];
             state.portalItems.forEach(item => {
@@ -2786,9 +3386,7 @@
                 catNode.details.set(detailKey, (catNode.details.get(detailKey) || 0) + 1);
             });
 
-            if (totalBadgeEl) {
-                totalBadgeEl.textContent = serviceOrder.length.toLocaleString('vi-VN');
-            }
+            if (totalBadgeEl) totalBadgeEl.textContent = serviceOrder.length.toLocaleString('vi-VN');
 
             if (state.selectedPortalService !== 'ALL' && !treeMap.has(state.selectedPortalService)) {
                 state.selectedPortalService = 'ALL';
@@ -2955,7 +3553,6 @@
                     return;
                 }
 
-                // Group by Service -> Category
                 const groupedByService = new Map();
                 visibleItems.forEach(item => {
                     if (!groupedByService.has(item.service)) {
@@ -3044,10 +3641,6 @@
 
                 lucide.createIcons();
             }
-        }
-
-        function selectPortalService(svc) {
-            selectPortalTreeNode(svc, 'ALL', 'ALL');
         }
 
         function toggleTheme() {
@@ -3229,11 +3822,9 @@
             }, 7500);
         }
 
-        // =========================================================================
-        // 11. INITIALIZATION ON WINDOW LOAD
-        // =========================================================================
         window.onload = function () {
             lucide.createIcons();
+            updateWeeklyAuthUI();
             syncAllData();
         };
     </script>
