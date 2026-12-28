@@ -166,6 +166,31 @@
 
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
 
+    <!-- Confirm Delete Account Modal -->
+    <div id="confirm-delete-account-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Xác nhận xóa tài khoản</h3>
+                    <p id="confirm-delete-account-desc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Bạn có chắc chắn muốn xóa tài khoản này không?
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <button id="btn-cancel-delete-account" type="button" onclick="closeConfirmDeleteAccountModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+                    Hủy
+                </button>
+                <button id="btn-confirm-delete-account" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-colors">
+                    Xác nhận xóa
+                </button>
+            </div>
+        </div>
+    </div>
+
     <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
         <!-- MODULE 1: DEPLOYMENT DASHBOARD -->
@@ -279,20 +304,6 @@
 
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiAllocated">Số KH được phân bổ</span>
-                        <div class="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                            <i data-lucide="users" class="w-4 h-4"></i>
-                        </div>
-                    </div>
-                    <div class="flex items-baseline gap-2">
-                        <span id="kpi-allocated-val" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
-                        <span class="text-xs text-slate-500 dark:text-slate-400" data-i18n="unitCustomer">khách hàng</span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 truncate" data-i18n="kpiAllocatedSub">Theo nhân sự triển khai</p>
-                </div>
-
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                    <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiServices">Số dịch vụ triển khai</span>
                         <div class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                             <i data-lucide="package-check" class="w-4 h-4"></i>
@@ -367,7 +378,7 @@
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">TỶ LỆ ĐÚNG HẠN SLA</span>
-                        <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/70 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/70 dark:border-indigo-800/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                             <i data-lucide="check-circle" class="w-4 h-4"></i>
                         </div>
                     </div>
@@ -596,7 +607,7 @@
                             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Báo Cáo Tuần — Tổng Hợp Triển Khai (2025 & 2026)</h3>
                         </div>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            SL KH tiếp nhận: 4 nhân sự (email/ticket duy nhất) • Dịch vụ & Hợp đồng: tất cả nhân sự • Không triển khai/Triển khai: theo cột Q • Trung tâm: gộp HCM & VHTS thành HCM
+                            SL KH tiếp nhận: 4 nhân sự (email/ticket duy nhất) • Dịch vụ & Hợp đồng: tất cả nhân sự • Gia hạn HTCN: theo cột Q / dịch vụ gia hạn • Trung tâm: gộp HCM & VHTS thành HCM
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
@@ -610,6 +621,10 @@
                             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                             <span>Xuất Excel</span>
                         </button>
+                        <button type="button" onclick="openChangePasswordModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/70 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition-colors">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                            <span>Đổi mật khẩu</span>
+                        </button>
                         <button id="btn-toggle-account-manager" type="button" onclick="toggleAccountManagerPanel()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition-colors">
                             <i data-lucide="users-cog" class="w-3.5 h-3.5"></i>
                             <span>Quản lý tài khoản</span>
@@ -618,6 +633,44 @@
                             Đăng xuất
                         </button>
                     </div>
+                </div>
+
+                <!-- Form đổi mật khẩu (Người dùng thường đổi pass của mình; Admin được reset pass cho mọi tài khoản) -->
+                <div id="change-password-panel" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+                        <div>
+                            <h4 id="change-password-title" class="text-sm font-extrabold text-slate-900 dark:text-white">Đổi mật khẩu</h4>
+                            <p id="change-password-desc" class="text-xs text-slate-500 dark:text-slate-400">
+                                Bạn chỉ có thể đổi mật khẩu cho tài khoản hiện tại của mình.
+                            </p>
+                        </div>
+                        <button type="button" onclick="closeChangePasswordModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white">
+                            Đóng
+                        </button>
+                    </div>
+
+                    <form onsubmit="handleChangePasswordSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                        <div id="change-pass-target-wrap">
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tài khoản cần đổi pass</label>
+                            <select id="change-pass-target-user" onchange="syncChangePasswordTargetUI()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+                        </div>
+                        <div id="change-pass-current-wrap">
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Mật khẩu hiện tại</label>
+                            <input id="change-pass-current" type="password" autocomplete="current-password" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Mật khẩu mới</label>
+                            <input id="change-pass-new" type="text" required minlength="4" placeholder="Nhập mật khẩu mới..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="change-pass-submit-btn" type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition-colors">
+                                Cập nhật mật khẩu
+                            </button>
+                            <button type="button" onclick="closeChangePasswordModal()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                Hủy
+                            </button>
+                        </div>
+                    </form>
                 </div>
 
                 <!-- Bảng quản lý tài khoản chỉ hiển thị cho quyền admin -->
@@ -634,6 +687,7 @@
 
                     <form onsubmit="saveUserAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                         <input id="acc-edit-index" type="hidden" value="-1">
+                        <input id="acc-original-username" type="hidden" value="">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tên đăng nhập</label>
                             <input id="acc-username" type="text" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -784,6 +838,17 @@
                     'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://docs.google.com/spreadsheets/d/1l9FqDK2AUQ2EtwpVpAfNauHx6NaqNQr-g3DDf6QK3gc/gviz/tq?tqx=out:csv&gid=127272856')
                 ],
                 editUrl: 'https://docs.google.com/spreadsheets/d/1l9FqDK2AUQ2EtwpVpAfNauHx6NaqNQr-g3DDf6QK3gc/edit?gid=127272856#gid=127272856'
+            },
+            {
+                id: 'userAccounts',
+                name: 'Sheet Quản Lý Tài Khoản',
+                type: 'accounts',
+                csvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS5vWQOQ-2Mt-v5P6Rt7a05NiuN_Q6i3YhT_O95VqCdKxzhtWXRQrfabg-OxvgjIhA-lCQvh9O_oVfG/pub?output=csv',
+                fallbackUrls: [
+                    'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://docs.google.com/spreadsheets/d/e/2PACX-1vS5vWQOQ-2Mt-v5P6Rt7a05NiuN_Q6i3YhT_O95VqCdKxzhtWXRQrfabg-OxvgjIhA-lCQvh9O_oVfG/pub?output=csv'),
+                    'https://corsproxy.io/?' + encodeURIComponent('https://docs.google.com/spreadsheets/d/e/2PACX-1vS5vWQOQ-2Mt-v5P6Rt7a05NiuN_Q6i3YhT_O95VqCdKxzhtWXRQrfabg-OxvgjIhA-lCQvh9O_oVfG/pub?output=csv')
+                ],
+                editUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS5vWQOQ-2Mt-v5P6Rt7a05NiuN_Q6i3YhT_O95VqCdKxzhtWXRQrfabg-OxvgjIhA-lCQvh9O_oVfG/pubhtml'
             }
         ];
 
@@ -797,7 +862,8 @@
                 portal: [],
                 portalHtmlLinks: new Map(),
                 priceSetup: [],
-                contractStatus: []
+                contractStatus: [],
+                userAccounts: []
             },
             customUrls: JSON.parse(localStorage.getItem('ops_custom_sheet_urls') || '{}'),
             uploadedCsvData: {},
@@ -812,9 +878,9 @@
             allRecords: [],
             filteredRecords: [],
             portalItems: [],
-            isLeaderLoggedIn: Boolean(sessionStorage.getItem('ops_auth_role')),
-            currentUserRole: sessionStorage.getItem('ops_auth_role') || '',
-            currentUsername: sessionStorage.getItem('ops_auth_user') || '',
+            isLeaderLoggedIn: false,
+            currentUserRole: '',
+            currentUsername: '',
             selectedPortalService: 'ALL',
             selectedPortalCategory: 'ALL',
             selectedPortalDetail: 'ALL',
@@ -832,6 +898,112 @@
             { username: 'admin', password: 'admin123', role: 'admin' },
             { username: 'leader', password: 'leader123', role: 'leader' }
         ];
+        // Dán link Web App Google Apps Script (/exec) của bạn vào đây để dùng chung trên mọi máy/trình duyệt
+        const DEFAULT_ACCOUNTS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwvJlYeomk6JiHe4LIpNIViO11XsvG8Y48Vo7i-Kxqxv3p04QOUrLGrxwlZF-wb1q2BgQ/exec';
+        const ACCOUNTS_WEBHOOK_STORAGE_KEY = 'ops_accounts_apps_script_url_v1';
+
+        function getAccountsWebhookUrl() {
+            const stored = localStorage.getItem(ACCOUNTS_WEBHOOK_STORAGE_KEY);
+            if (stored !== null && stored !== '') {
+                return normalizeStr(stored);
+            }
+            return normalizeStr(DEFAULT_ACCOUNTS_WEBHOOK_URL);
+        }
+
+        function saveAppsScriptWebhookUrl() {
+            const inputEl = document.getElementById('acc-apps-script-url');
+            if (!inputEl) {
+                return normalizeStr(DEFAULT_ACCOUNTS_WEBHOOK_URL);
+            }
+            const url = normalizeStr(inputEl.value);
+            if (url) {
+                localStorage.setItem(ACCOUNTS_WEBHOOK_STORAGE_KEY, url);
+                showToast('success', 'Đã lưu Web App URL', 'Hệ thống sẽ gửi đồng bộ 2 chiều tới Google Sheet.');
+            } else {
+                localStorage.setItem(ACCOUNTS_WEBHOOK_STORAGE_KEY, '');
+                showToast('success', 'Đã xóa Web App URL', 'Đang chạy chế độ lưu cục bộ & đọc Sheet publish.');
+            }
+            return getAccountsWebhookUrl();
+        }
+
+        async function pushAccountMutationToSheet(action, payload) {
+            const webhookUrl = getAccountsWebhookUrl();
+            if (!webhookUrl) return { synced: false, reason: 'no_webhook' };
+            try {
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action, ...payload })
+                });
+                return { synced: true };
+            } catch (err) {
+                return { synced: false, reason: err.message };
+            }
+        }
+
+        function parseAccountsFromSheetRows(rows) {
+            if (!Array.isArray(rows) || rows.length === 0) return [];
+            let headerIdx = 0;
+            for (let r = 0; r < Math.min(rows.length, 5); r++) {
+                const uCol = findColIndex(rows[r] || [], ['USERNAME', 'USER', 'TÀI KHOẢN', 'TAI KHOAN', 'ACCOUNT']);
+                if (uCol !== -1) {
+                    headerIdx = r;
+                    break;
+                }
+            }
+            const headers = rows[headerIdx] || [];
+            const idxUser = findColIndex(headers, ['USERNAME', 'USER', 'TÀI KHOẢN', 'TAI KHOAN', 'ACCOUNT']);
+            const idxPass = findColIndex(headers, ['PASSWORD', 'PASS', 'MẬT KHẨU', 'MAT KHAU']);
+            const idxRole = findColIndex(headers, ['ROLE', 'QUYỀN', 'QUYEN', 'VAI TRÒ', 'VAI TRO']);
+            const idxStatus = findColIndex(headers, ['STATUS', 'TRẠNG THÁI', 'TRANG THAI', 'STATE']);
+
+            const uCol = idxUser !== -1 ? idxUser : 0;
+            const pCol = idxPass !== -1 ? idxPass : 1;
+            const rCol = idxRole !== -1 ? idxRole : 2;
+            const sCol = idxStatus !== -1 ? idxStatus : 3;
+
+            const inactiveStatuses = new Set(['deleted', 'delete', 'block', 'blocked', 'inactive', 'disabled', 'da xoa', 'đã xóa', 'khoa', 'khóa']);
+
+            const result = [];
+            for (let r = headerIdx + 1; r < rows.length; r++) {
+                const row = rows[r] || [];
+                const username = normalizeStr(row[uCol]);
+                const password = normalizeStr(row[pCol]);
+                const roleRaw = normalizeLower(row[rCol]);
+                const statusRaw = normalizeLower(row[sCol]);
+                if (!username || !password) continue;
+                if (statusRaw && inactiveStatuses.has(statusRaw)) continue;
+                const role = roleRaw === 'admin' ? 'admin' : 'leader';
+                result.push({ username, password, role, status: statusRaw || 'active' });
+            }
+            return result;
+        }
+
+        async function pullAccountsFromGoogleSheet(showNotice = false) {
+            const accSource = DATA_SOURCES.find(s => s.id === 'userAccounts');
+            if (!accSource) return loadUserAccounts();
+            try {
+                const rows = await fetchCsvWithFallback(accSource);
+                state.rawSheets.userAccounts = rows;
+                const parsed = parseAccountsFromSheetRows(rows);
+                if (parsed.length > 0) {
+                    saveUserAccountsList(parsed);
+                    if (state.currentUserRole === 'admin') {
+                        renderAdminAccountsTable();
+                    }
+                    if (showNotice) {
+                        showToast('success', 'Đồng bộ tài khoản thành công', `Đã tải ${parsed.length} tài khoản từ Google Sheet.`);
+                    }
+                    return parsed;
+                }
+            } catch (err) {
+                if (showNotice) {
+                    showToast('error', 'Không tải được Sheet tài khoản', err.message);
+                }
+            }
+            return loadUserAccounts();
+        }
 
         function loadUserAccounts() {
             try {
@@ -852,6 +1024,131 @@
             localStorage.setItem('ops_user_accounts_v1', JSON.stringify(list));
         }
 
+        function resolveAccountsForLogin() {
+            const localList = loadUserAccounts();
+            const sheetList = parseAccountsFromSheetRows(state.rawSheets.userAccounts || []);
+            const merged = [];
+            const seenUsers = new Set();
+
+            const addAccount = (acc) => {
+                if (!acc || !acc.username || !acc.password) return;
+                const key = normalizeLower(acc.username);
+                if (!key || seenUsers.has(key)) return;
+                seenUsers.add(key);
+                merged.push({
+                    username: normalizeStr(acc.username),
+                    password: normalizeStr(acc.password),
+                    role: normalizeLower(acc.role) === 'admin' ? 'admin' : 'leader',
+                    status: normalizeLower(acc.status) || 'active'
+                });
+            };
+
+            sheetList.forEach(addAccount);
+            localList.forEach(addAccount);
+            DEFAULT_ACCOUNTS.forEach(addAccount);
+
+            return merged;
+        }
+
+        async function handleLeaderLogin(event) {
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault();
+            }
+
+            const userInput = document.getElementById('leader-username');
+            const passInput = document.getElementById('leader-password');
+            const errEl = document.getElementById('leader-login-error');
+
+            const enteredUser = normalizeStr(userInput ? userInput.value : '');
+            const enteredPass = normalizeStr(passInput ? passInput.value : '');
+
+            if (errEl) {
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+            }
+
+            if (!enteredUser || !enteredPass) {
+                if (errEl) {
+                    errEl.textContent = 'Vui lòng nhập đầy đủ tài khoản và mật khẩu.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if ((!state.rawSheets.userAccounts || state.rawSheets.userAccounts.length === 0) && !state.isSyncing) {
+                try {
+                    const accSource = DATA_SOURCES.find(s => s.id === 'userAccounts');
+                    if (accSource) {
+                        const rows = await fetchCsvWithFallback(accSource);
+                        if (Array.isArray(rows) && rows.length > 0) {
+                            state.rawSheets.userAccounts = rows;
+                            const parsed = parseAccountsFromSheetRows(rows);
+                            if (parsed.length > 0) {
+                                saveUserAccountsList(parsed);
+                            }
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            const candidateAccounts = resolveAccountsForLogin();
+            const matched = candidateAccounts.find(acc =>
+                normalizeLower(acc.username) === normalizeLower(enteredUser) &&
+                normalizeStr(acc.password) === enteredPass
+            );
+
+            if (!matched) {
+                if (errEl) {
+                    errEl.textContent = 'Sai tên đăng nhập hoặc mật khẩu. Vui lòng kiểm tra lại.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            state.isLeaderLoggedIn = true;
+            state.currentUserRole = matched.role === 'admin' ? 'admin' : 'leader';
+            state.currentUsername = matched.username;
+
+            try {
+                sessionStorage.setItem('ops_auth_role', state.currentUserRole);
+                sessionStorage.setItem('ops_auth_user', state.currentUsername);
+            } catch (e) {}
+
+            if (passInput) passInput.value = '';
+            updateWeeklyAuthUI();
+            populateWeeklyFilters();
+            renderWeeklyReport();
+            if (state.currentUserRole === 'admin') {
+                renderAdminAccountsTable();
+            }
+            showToast('success', 'Đăng nhập thành công', `Xin chào ${matched.username} (${state.currentUserRole.toUpperCase()}).`);
+        }
+
+        function logoutLeader() {
+            state.isLeaderLoggedIn = false;
+            state.currentUserRole = '';
+            state.currentUsername = '';
+            try {
+                sessionStorage.removeItem('ops_auth_role');
+                sessionStorage.removeItem('ops_auth_user');
+                localStorage.removeItem('ops_auth_role');
+                localStorage.removeItem('ops_auth_user');
+            } catch (e) {}
+            const passInput = document.getElementById('leader-password');
+            if (passInput) passInput.value = '';
+            updateWeeklyAuthUI();
+        }
+
+        function toggleAccountManagerPanel() {
+            if (state.currentUserRole !== 'admin') return;
+            const panel = document.getElementById('admin-account-manager');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                renderAdminAccountsTable();
+            }
+        }
+
         function updateWeeklyAuthUI() {
             const gate = document.getElementById('weekly-login-gate');
             const content = document.getElementById('weekly-report-content');
@@ -870,7 +1167,7 @@
                 if (roleBadge) {
                     roleBadge.textContent = state.currentUserRole === 'admin'
                         ? `ADMIN (${state.currentUsername})`
-                        : `LEADER (${state.currentUsername})`;
+                        : `${(state.currentUserRole || 'USER').toUpperCase()} (${state.currentUsername})`;
                 }
                 if (btnMgr) {
                     if (state.currentUserRole === 'admin') {
@@ -887,71 +1184,169 @@
                 if (content) content.classList.add('hidden');
                 if (badge) badge.classList.add('hidden');
                 if (mgrPanel) mgrPanel.classList.add('hidden');
+                closeChangePasswordModal();
             }
         }
 
-        function handleLeaderLogin(event) {
+        function openChangePasswordModal(presetUsername = '') {
+            if (!state.isLeaderLoggedIn) return;
+            const panel = document.getElementById('change-password-panel');
+            if (!panel) return;
+            panel.classList.remove('hidden');
+
+            const isAdmin = state.currentUserRole === 'admin';
+            const selectEl = document.getElementById('change-pass-target-user');
+            const titleEl = document.getElementById('change-password-title');
+            const descEl = document.getElementById('change-password-desc');
+            const submitBtn = document.getElementById('change-pass-submit-btn');
+            const accounts = loadUserAccounts();
+
+            if (selectEl) {
+                if (isAdmin) {
+                    selectEl.innerHTML = accounts.map(acc => {
+                        const suffix = acc.role === 'admin' ? ' (Admin)' : ` (${acc.role || 'user'})`;
+                        return `<option value="${escapeHtml(acc.username)}">${escapeHtml(acc.username)}${escapeHtml(suffix)}</option>`;
+                    }).join('');
+                    const chosen = presetUsername || state.currentUsername;
+                    if ([...selectEl.options].some(o => normalizeLower(o.value) === normalizeLower(chosen))) {
+                        const matchedOpt = [...selectEl.options].find(o => normalizeLower(o.value) === normalizeLower(chosen));
+                        selectEl.value = matchedOpt.value;
+                    }
+                } else {
+                    const currentAcc = accounts.find(a => normalizeLower(a.username) === normalizeLower(state.currentUsername)) || { username: state.currentUsername };
+                    selectEl.innerHTML = `<option value="${escapeHtml(currentAcc.username)}">${escapeHtml(currentAcc.username)} (Tài khoản của bạn)</option>`;
+                    selectEl.value = currentAcc.username;
+                }
+            }
+
+            if (titleEl) {
+                titleEl.textContent = isAdmin ? 'Đổi / Reset mật khẩu tài khoản (Admin)' : 'Đổi mật khẩu tài khoản cá nhân';
+            }
+            if (descEl) {
+                descEl.textContent = isAdmin
+                    ? 'Quyền Admin: có thể reset/đổi mật khẩu cho bất kỳ tài khoản nào mà không cần mật khẩu cũ.'
+                    : `Chỉ áp dụng cho tài khoản "${state.currentUsername}". Vui lòng nhập mật khẩu hiện tại để xác thực.`;
+            }
+            if (submitBtn) {
+                submitBtn.textContent = isAdmin ? 'Lưu mật khẩu mới' : 'Đổi mật khẩu của tôi';
+            }
+
+            const curInput = document.getElementById('change-pass-current');
+            const newInput = document.getElementById('change-pass-new');
+            if (curInput) curInput.value = '';
+            if (newInput) newInput.value = '';
+
+            syncChangePasswordTargetUI();
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeChangePasswordModal() {
+            const panel = document.getElementById('change-password-panel');
+            if (panel) panel.classList.add('hidden');
+            const curInput = document.getElementById('change-pass-current');
+            const newInput = document.getElementById('change-pass-new');
+            if (curInput) curInput.value = '';
+            if (newInput) newInput.value = '';
+        }
+
+        function syncChangePasswordTargetUI() {
+            const isAdmin = state.currentUserRole === 'admin';
+            const selectEl = document.getElementById('change-pass-target-user');
+            const currentWrap = document.getElementById('change-pass-current-wrap');
+            const currentInput = document.getElementById('change-pass-current');
+            const targetUser = normalizeLower(selectEl ? selectEl.value : state.currentUsername);
+            const isChangingOwnAccount = targetUser === normalizeLower(state.currentUsername);
+
+            const needCurrentPass = !isAdmin || isChangingOwnAccount;
+            if (currentWrap) {
+                currentWrap.classList.toggle('hidden', !needCurrentPass && isAdmin);
+            }
+            if (currentInput) {
+                currentInput.required = !isAdmin;
+            }
+        }
+
+        async function handleChangePasswordSubmit(event) {
             event.preventDefault();
-            const userInput = normalizeLower(document.getElementById('leader-username')?.value);
-            const passInput = normalizeStr(document.getElementById('leader-password')?.value);
-            const errEl = document.getElementById('leader-login-error');
+            if (!state.isLeaderLoggedIn) return;
+
+            const isAdmin = state.currentUserRole === 'admin';
+            const selectEl = document.getElementById('change-pass-target-user');
+            const currentInput = document.getElementById('change-pass-current');
+            const newInput = document.getElementById('change-pass-new');
+
+            const requestedUser = isAdmin ? normalizeStr(selectEl ? selectEl.value : state.currentUsername) : state.currentUsername;
+            const currentPass = normalizeStr(currentInput ? currentInput.value : '');
+            const newPass = normalizeStr(newInput ? newInput.value : '');
+
+            if (!newPass || newPass.length < 4) {
+                showToast('error', 'Mật khẩu chưa hợp lệ', 'Mật khẩu mới phải có ít nhất 4 ký tự.');
+                return;
+            }
+
+            if (!isAdmin && normalizeLower(requestedUser) !== normalizeLower(state.currentUsername)) {
+                showToast('error', 'Không có quyền', 'Bạn chỉ được phép đổi mật khẩu cho tài khoản của chính mình.');
+                return;
+            }
 
             const accounts = loadUserAccounts();
-            const matched = accounts.find(acc =>
-                normalizeLower(acc.username) === userInput && normalizeStr(acc.password) === passInput
+            const targetIdx = accounts.findIndex(a => normalizeLower(a.username) === normalizeLower(requestedUser));
+            if (targetIdx === -1) {
+                showToast('error', 'Không tìm thấy tài khoản', `Tài khoản "${requestedUser}" không tồn tại.`);
+                return;
+            }
+
+            const targetAcc = accounts[targetIdx];
+
+            if (!isAdmin) {
+                if (!currentPass || normalizeStr(targetAcc.password) !== currentPass) {
+                    showToast('error', 'Sai mật khẩu hiện tại', 'Mật khẩu hiện tại không chính xác.');
+                    return;
+                }
+            } else if (currentPass && normalizeStr(targetAcc.password) !== currentPass && normalizeLower(requestedUser) === normalizeLower(state.currentUsername)) {
+                showToast('error', 'Sai mật khẩu hiện tại', 'Mật khẩu hiện tại của bạn không chính xác.');
+                return;
+            }
+
+            const updatedAcc = {
+                ...targetAcc,
+                password: newPass,
+                status: targetAcc.status || 'active'
+            };
+            accounts[targetIdx] = updatedAcc;
+            saveUserAccountsList(accounts);
+
+            const pushRes = await pushAccountMutationToSheet('update', {
+                targetUsername: targetAcc.username,
+                account: updatedAcc,
+                accounts
+            });
+
+            showToast(
+                'success',
+                isAdmin && normalizeLower(targetAcc.username) !== normalizeLower(state.currentUsername)
+                    ? 'Đã reset mật khẩu thành công'
+                    : 'Đã đổi mật khẩu thành công',
+                pushRes.synced
+                    ? `Đã cập nhật mật khẩu cho "${targetAcc.username}" và đồng bộ lên Google Sheet.`
+                    : `Đã cập nhật mật khẩu cho "${targetAcc.username}" trên trình duyệt.`
             );
 
-            if (matched) {
-                state.isLeaderLoggedIn = true;
-                state.currentUserRole = matched.role || 'leader';
-                state.currentUsername = matched.username;
-                sessionStorage.setItem('ops_auth_role', state.currentUserRole);
-                sessionStorage.setItem('ops_auth_user', state.currentUsername);
-                if (errEl) errEl.classList.add('hidden');
-                updateWeeklyAuthUI();
-                populateWeeklyFilters();
-                renderWeeklyReport();
-                if (state.currentUserRole === 'admin') {
-                    renderAdminAccountsTable();
-                }
-                showToast('success', 'Đăng nhập thành công', `Xin chào ${matched.username} (${matched.role.toUpperCase()}).`);
-            } else if (errEl) {
-                errEl.textContent = 'Sai tên đăng nhập hoặc mật khẩu.';
-                errEl.classList.remove('hidden');
-            }
-        }
-
-        function logoutLeader() {
-            state.isLeaderLoggedIn = false;
-            state.currentUserRole = '';
-            state.currentUsername = '';
-            sessionStorage.removeItem('ops_auth_role');
-            sessionStorage.removeItem('ops_auth_user');
-            const uEl = document.getElementById('leader-username');
-            const pEl = document.getElementById('leader-password');
-            if (uEl) uEl.value = '';
-            if (pEl) pEl.value = '';
-            updateWeeklyAuthUI();
-        }
-
-        function toggleAccountManagerPanel() {
-            if (state.currentUserRole !== 'admin') return;
-            const panel = document.getElementById('admin-account-manager');
-            if (!panel) return;
-            panel.classList.toggle('hidden');
-            if (!panel.classList.contains('hidden')) {
-                resetAccountForm();
+            closeChangePasswordModal();
+            if (isAdmin) {
                 renderAdminAccountsTable();
             }
         }
 
         function resetAccountForm() {
             const idxEl = document.getElementById('acc-edit-index');
+            const origEl = document.getElementById('acc-original-username');
             const uEl = document.getElementById('acc-username');
             const pEl = document.getElementById('acc-password');
             const rEl = document.getElementById('acc-role');
             const btnEl = document.getElementById('acc-submit-btn');
             if (idxEl) idxEl.value = '-1';
+            if (origEl) origEl.value = '';
             if (uEl) uEl.value = '';
             if (pEl) pEl.value = '';
             if (rEl) rEl.value = 'leader';
@@ -964,16 +1359,18 @@
             const acc = accounts[index];
             if (!acc) return;
             document.getElementById('acc-edit-index').value = String(index);
+            document.getElementById('acc-original-username').value = acc.username;
             document.getElementById('acc-username').value = acc.username;
             document.getElementById('acc-password').value = acc.password;
             document.getElementById('acc-role').value = acc.role || 'leader';
             document.getElementById('acc-submit-btn').textContent = 'Cập nhật tài khoản';
         }
 
-        function saveUserAccount(event) {
+        async function saveUserAccount(event) {
             event.preventDefault();
             if (state.currentUserRole !== 'admin') return;
             const editIdx = parseInt(document.getElementById('acc-edit-index').value, 10);
+            const originalUsername = normalizeStr(document.getElementById('acc-original-username')?.value);
             const username = normalizeStr(document.getElementById('acc-username').value);
             const password = normalizeStr(document.getElementById('acc-password').value);
             const role = document.getElementById('acc-role').value === 'admin' ? 'admin' : 'leader';
@@ -991,7 +1388,8 @@
 
             if (editIdx >= 0 && editIdx < accounts.length) {
                 const oldAcc = accounts[editIdx];
-                accounts[editIdx] = { username, password, role };
+                const updatedAcc = { username, password, role, status: oldAcc.status || 'active' };
+                accounts[editIdx] = updatedAcc;
                 if (normalizeLower(state.currentUsername) === normalizeLower(oldAcc.username)) {
                     state.currentUsername = username;
                     state.currentUserRole = role;
@@ -999,18 +1397,83 @@
                     sessionStorage.setItem('ops_auth_role', role);
                     updateWeeklyAuthUI();
                 }
-                showToast('success', 'Đã cập nhật tài khoản', `Tài khoản "${username}" (${role}) đã được lưu.`);
+                saveUserAccountsList(accounts);
+                const pushRes = await pushAccountMutationToSheet('update', {
+                    targetUsername: originalUsername || oldAcc.username,
+                    account: updatedAcc,
+                    accounts
+                });
+                showToast(
+                    'success',
+                    'Đã cập nhật tài khoản',
+                    pushRes.synced
+                        ? `Đã cập nhật "${username}" và đồng bộ lên Google Sheet.`
+                        : `Đã cập nhật "${username}" trên trình duyệt (chưa cấu hình Web App URL để ghi lên Sheet).`
+                );
             } else {
-                accounts.push({ username, password, role });
-                showToast('success', 'Đã thêm tài khoản', `Đã tạo tài khoản "${username}" với quyền ${role}.`);
+                const newAcc = { username, password, role, status: 'active' };
+                accounts.push(newAcc);
+                saveUserAccountsList(accounts);
+                const pushRes = await pushAccountMutationToSheet('add', {
+                    account: newAcc,
+                    accounts
+                });
+                showToast(
+                    'success',
+                    'Đã thêm tài khoản',
+                    pushRes.synced
+                        ? `Đã tạo "${username}" và đồng bộ lên Google Sheet.`
+                        : `Đã tạo "${username}" trên trình duyệt (chưa cấu hình Web App URL để ghi lên Sheet).`
+                );
             }
 
-            saveUserAccountsList(accounts);
             resetAccountForm();
             renderAdminAccountsTable();
         }
 
-        function deleteUserAccount(index) {
+        let pendingDeleteAccountIndex = null;
+
+        function closeConfirmDeleteAccountModal() {
+            pendingDeleteAccountIndex = null;
+            const modal = document.getElementById('confirm-delete-account-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function requestDeleteUserAccount(index) {
+            if (state.currentUserRole !== 'admin') return;
+            const accounts = loadUserAccounts();
+            const target = accounts[index];
+            if (!target) return;
+
+            pendingDeleteAccountIndex = index;
+            const descEl = document.getElementById('confirm-delete-account-desc');
+            if (descEl) {
+                descEl.innerHTML = `Bạn có chắc chắn muốn xóa tài khoản <strong class="text-slate-900 dark:text-white">${escapeHtml(target.username)}</strong> (${escapeHtml((target.role || 'leader').toUpperCase())}) không? Thông tin trên Google Sheet sẽ được đánh dấu trạng thái <span class="font-mono font-bold text-rose-600 dark:text-rose-400">deleted</span> để lưu đối chiếu.`;
+            }
+
+            const modal = document.getElementById('confirm-delete-account-modal');
+            const confirmBtn = document.getElementById('btn-confirm-delete-account');
+            if (confirmBtn) {
+                confirmBtn.onclick = async () => {
+                    const idxToDelete = pendingDeleteAccountIndex;
+                    closeConfirmDeleteAccountModal();
+                    if (idxToDelete !== null && idxToDelete >= 0) {
+                        await deleteUserAccount(idxToDelete);
+                    }
+                };
+            }
+
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        async function deleteUserAccount(index) {
             if (state.currentUserRole !== 'admin') return;
             const accounts = loadUserAccounts();
             const target = accounts[index];
@@ -1025,7 +1488,18 @@
             const isSelf = normalizeLower(target.username) === normalizeLower(state.currentUsername);
             accounts.splice(index, 1);
             saveUserAccountsList(accounts);
-            showToast('success', 'Đã xóa tài khoản', `Đã xóa tài khoản "${target.username}".`);
+            const pushRes = await pushAccountMutationToSheet('delete', {
+                targetUsername: target.username,
+                account: { ...target, status: 'deleted' },
+                accounts
+            });
+            showToast(
+                'success',
+                'Đã đánh dấu xóa tài khoản',
+                pushRes.synced
+                    ? `Đã ẩn "${target.username}" trên web và cập nhật trạng thái "deleted" trên Google Sheet để lưu đối chiếu.`
+                    : `Đã xóa "${target.username}" trên web (chưa cấu hình Web App URL để cập nhật trạng thái lên Sheet).`
+            );
 
             if (isSelf) {
                 logoutLeader();
@@ -1037,6 +1511,10 @@
 
         function renderAdminAccountsTable() {
             const tbody = document.getElementById('admin-accounts-tbody');
+            const webhookInput = document.getElementById('acc-apps-script-url');
+            if (webhookInput && document.activeElement !== webhookInput) {
+                webhookInput.value = getAccountsWebhookUrl();
+            }
             if (!tbody) return;
             const accounts = loadUserAccounts();
             tbody.innerHTML = accounts.map((acc, idx) => {
@@ -1049,8 +1527,9 @@
                         <td class="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-300">${escapeHtml(acc.password)}</td>
                         <td class="py-2.5 px-3">${roleBadge}</td>
                         <td class="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
+                            <button type="button" onclick="openChangePasswordModal('${escapeJsStr(acc.username)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 font-semibold">Reset pass</button>
                             <button type="button" onclick="editUserAccount(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold">Sửa</button>
-                            <button type="button" onclick="deleteUserAccount(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 font-semibold">Xóa</button>
+                            <button type="button" onclick="requestDeleteUserAccount(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 font-semibold">Xóa</button>
                         </td>
                     </tr>
                 `;
@@ -1101,8 +1580,6 @@
                 unitCustomer: 'khách hàng',
                 kpiCumulative: 'KH tích lũy (lọc trùng)',
                 unitEmail: 'email duy nhất',
-                kpiAllocated: 'Số KH được phân bổ',
-                kpiAllocatedSub: 'Theo nhân sự triển khai',
                 kpiServices: 'Số dịch vụ triển khai',
                 unitTicket: 'lượt dịch vụ',
                 kpiOnTimeRate: 'Đúng / Chậm tiến độ',
@@ -1167,8 +1644,6 @@
                 unitCustomer: 'customers',
                 kpiCumulative: 'Cumulative Customers (Unique)',
                 unitEmail: 'unique emails',
-                kpiAllocated: 'Allocated Customers',
-                kpiAllocatedSub: 'By assigned deployment staff',
                 kpiServices: 'Deployed Services',
                 unitTicket: 'service tickets',
                 kpiOnTimeRate: 'On-Time / Delayed Rate',
@@ -1670,6 +2145,10 @@
                 processLookupSheets();
                 processDashboardSheets();
                 processPortalSheet();
+                const sheetAccounts = parseAccountsFromSheetRows(state.rawSheets.userAccounts || []);
+                if (sheetAccounts.length > 0) {
+                    saveUserAccountsList(sheetAccounts);
+                }
 
                 populateFilterDropdowns();
                 applyFilters();
@@ -1948,6 +2427,15 @@
                 }
 
                 if (url) {
+                    if (url.includes('FEALFKWM38hrlbHFg') || cleanFallback.includes('FEALFKWM38hrlbHFg')) {
+                        return 'VHTS - CS check hồ sơ';
+                    }
+                    if (url.includes('FEAUDcGJdzJPAvFeg') || cleanFallback.includes('FEAUDcGJdzJPAvFeg')) {
+                        return 'HN/Omi - CS check hồ sơ';
+                    }
+                    if (url.includes('FEABQ0wae_IF9PWtA') || cleanFallback.includes('FEABQ0wae_IF9PWtA')) {
+                        return 'VIBER Nội bộ - Sale - CS - Dev support';
+                    }
                     try {
                         const parsed = new URL(url);
                         const lastSeg = parsed.pathname.split('/').filter(Boolean).pop() || '';
@@ -1960,6 +2448,61 @@
                     }
                 }
                 return cleanFallback || 'Mở tài liệu';
+            };
+
+            // Lấy danh sách tất cả link (kèm nhãn/vị trí) để hỗ trợ gán đúng từng link cho từng phần
+            const extractAllLinksFromRow = (rIdx, textPool = []) => {
+                const collected = [];
+                const pushUnique = (rawUrl, rawLabel = '') => {
+                    const cleanUrl = normalizeStr(rawUrl);
+                    if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) return;
+                    if (!collected.some(x => x.url === cleanUrl)) {
+                        collected.push({
+                            url: cleanUrl,
+                            label: normalizeStr(rawLabel)
+                        });
+                    }
+                };
+
+                if (byCoord.size > 0) {
+                    for (const [key, list] of byCoord.entries()) {
+                        if (key.startsWith(`${rIdx}_`) && Array.isArray(list)) {
+                            list.forEach(entry => pushUnique(entry.url, entry.label));
+                        }
+                    }
+                }
+
+                if (byText.size > 0) {
+                    textPool.forEach(txt => {
+                        const t = normalizeStr(txt);
+                        if (!t) return;
+                        const tKey = t.replace(/\s+/g, ' ').toLowerCase();
+                        const exactList = byText.get(tKey);
+                        if (Array.isArray(exactList)) {
+                            exactList.forEach(entry => pushUnique(entry.url, entry.label));
+                        }
+                        // Tìm thêm theo từng dòng nhỏ nếu ô chứa nhiều dòng / nhiều tên tài liệu
+                        t.split(/\r?\n+/).forEach(line => {
+                            const lKey = normalizeStr(line).replace(/\s+/g, ' ').toLowerCase();
+                            if (!lKey) return;
+                            const lineList = byText.get(lKey);
+                            if (Array.isArray(lineList)) {
+                                lineList.forEach(entry => pushUnique(entry.url, entry.label));
+                            }
+                        });
+                    });
+                }
+
+                textPool.forEach(txt => {
+                    const s = normalizeStr(txt);
+                    if (!s) return;
+                    const urlMatches = s.match(/https?:\/\/[^\s"'<>]+/gi);
+                    if (urlMatches) {
+                        urlMatches.forEach(u => pushUnique(u.replace(/[),.;]+$/, ''), ''));
+                    }
+                });
+
+                return collected;
             };
 
             if (!rows || rows.length === 0) {
@@ -2011,6 +2554,7 @@
 
                 if (!svcVal && !catVal && !detVal && !docVal && !purVal && !linkVal) continue;
 
+                const rowLinks = extractAllLinksFromRow(r, [linkVal, docVal, detVal, purVal, catVal, svcVal]);
                 let resolvedUrl = '';
                 let resolvedLabel = '';
 
@@ -2059,14 +2603,142 @@
                     }
                 }
 
+                if (!resolvedUrl && rowLinks.length > 0) {
+                    resolvedUrl = rowLinks[0].url;
+                    resolvedLabel = resolveFriendlyLinkLabel(rowLinks[0].url, rowLinks[0].label || docVal || detVal);
+                }
+
+                if (
+                    (resolvedUrl && resolvedUrl.includes('FEALFKWM38hrlbHFg')) ||
+                    (resolvedLabel && resolvedLabel.includes('FEALFKWM38hrlbHFg')) ||
+                    (detVal && normalizeLower(detVal) === 'vhts - cs check hồ sơ')
+                ) {
+                    resolvedLabel = 'VHTS - CS check hồ sơ';
+                }
+
+                if (
+                    (resolvedUrl && resolvedUrl.includes('FEAUDcGJdzJPAvFeg')) ||
+                    (resolvedLabel && resolvedLabel.includes('FEAUDcGJdzJPAvFeg')) ||
+                    (detVal && normalizeLower(detVal) === 'hn/omi - cs check hồ sơ')
+                ) {
+                    resolvedLabel = 'HN/Omi - CS check hồ sơ';
+                }
+
+                const isViberSupportGroupDoc =
+                    /viber\s*nội\s*bộ\s*-\s*sale\s*-\s*cs\s*-\s*dev\s*support/i.test(`${catVal} ${detVal} ${docVal} ${linkVal}`) ||
+                    (resolvedUrl && resolvedUrl.includes('FEABQ0wae_IF9PWtA')) ||
+                    (resolvedLabel && resolvedLabel.includes('FEABQ0wae_IF9PWtA'));
+
+                if (isViberSupportGroupDoc) {
+                    resolvedLabel = 'VIBER Nội bộ - Sale - CS - Dev support';
+                }
+
+                if (
+                    (resolvedLabel && normalizeLower(resolvedLabel).includes('27/2018/qđ-ttg')) ||
+                    (docVal && normalizeLower(docVal).includes('27/2018/qđ-ttg'))
+                ) {
+                    resolvedLabel = 'Tra cứu lĩnh vực đăng ký doanh nghiệp Quyết định 27/2018/QĐ-TTg';
+                }
+
+                // Tách sẵn các link tương ứng cho từng phần nếu có nhiều link trong dòng
+                const sectionLinks = rowLinks.map(entry => ({
+                    url: entry.url,
+                    label: resolveFriendlyLinkLabel(entry.url, entry.label || docVal || detVal)
+                }));
+
+                const combinedPortalText = `${docVal} ${detVal} ${linkVal}`;
+                const isOmiGuideDoc =
+                    /hướng dẫn sử dụng\s*:/i.test(combinedPortalText) &&
+                    /video demo\s*:/i.test(combinedPortalText) &&
+                    /tài liệu tổng hợp\s*:/i.test(combinedPortalText);
+
+                const omiPresetLinks = isOmiGuideDoc ? [
+                    {
+                        key: 'guide',
+                        url: 'https://docs.google.com/spreadsheets/d/1hG4w4guTsPhK9COe65efYZJc-c4YBb0LhQkpc2xWYSY/edit?gid=0#gid=0',
+                        label: gidToName.get('1hG4w4guTsPhK9COe65efYZJc-c4YBb0LhQkpc2xWYSY_0') || 'Hướng dẫn sử dụng'
+                    },
+                    {
+                        key: 'video',
+                        url: 'https://docs.google.com/spreadsheets/d/1hG4w4guTsPhK9COe65efYZJc-c4YBb0LhQkpc2xWYSY/edit?gid=278078568#gid=278078568',
+                        label: gidToName.get('1hG4w4guTsPhK9COe65efYZJc-c4YBb0LhQkpc2xWYSY_278078568') || 'Video demo'
+                    },
+                    {
+                        key: 'summary',
+                        url: 'https://docs.google.com/spreadsheets/d/1hG4w4guTsPhK9COe65efYZJc-c4YBb0LhQkpc2xWYSY/edit?gid=168698788#gid=168698788',
+                        label: gidToName.get('1hG4w4guTsPhK9COe65efYZJc-c4YBb0LhQkpc2xWYSY_168698788') || 'Tài liệu tổng hợp'
+                    }
+                ] : null;
+
+                const isOaGroupCertDoc =
+                    /xác thực oa nhóm tiện ích/i.test(`${catVal} ${detVal} ${docVal}`) ||
+                    (/tham khảo công văn mẫu/i.test(combinedPortalText) &&
+                     /lưu ý\s*:/i.test(combinedPortalText) &&
+                     /xác thực oa tại/i.test(combinedPortalText));
+
+                const oaGroupPresetLinks = isOaGroupCertDoc ? [
+                    {
+                        key: 'template',
+                        url: 'https://drive.google.com/drive/u/1/folders/1CXF4AkG1CdiEiXpRkxWo9X71F4t1mbjR',
+                        label: 'Công văn mẫu OA nhóm tiện ích'
+                    },
+                    {
+                        key: 'rules',
+                        url: 'https://oa.zalo.me/chuyendoiso/hoidap',
+                        label: 'Quy định & Hỏi đáp Zalo OA'
+                    },
+                    {
+                        key: 'verify',
+                        url: 'https://oa.zalo.me/manage/cert',
+                        label: 'Xác thực OA (Zalo Manage)'
+                    }
+                ] : null;
+
+                const isZbsLogoRuleDoc =
+                    /quy định logo khai báo zbs/i.test(`${catVal} ${detVal} ${docVal}`) ||
+                    /400\s*[\*×x]\s*96/i.test(combinedPortalText);
+
+                if (isZbsLogoRuleDoc) {
+                    resolvedUrl = 'https://drive.google.com/file/d/1w2fN-rckWi_s97yjKz0pCfWt2Ksv8ZZm/view';
+                    resolvedLabel = 'Logo mẫu';
+                }
+
+                const isZbsImageRuleDoc =
+                    /quy định hình ảnh khai báo zbs/i.test(`${catVal} ${detVal} ${docVal}`) ||
+                    /16\s*:\s*9/i.test(combinedPortalText) ||
+                    /500\s*mb/i.test(combinedPortalText);
+
+                if (isZbsImageRuleDoc) {
+                    resolvedUrl = 'https://zalo.solutions/news/huong-dan-cac-quy-dinh-xet-duyet-template-zns-chua-module-hinh-anh/pkk6ds8irzpv7mok9hebggji';
+                    resolvedLabel = 'Quy định hình ảnh';
+                }
+
+                const isCsCheckProfileDoc =
+                    /vhts\s*-\s*cs\s*check\s*hồ\s*sơ/i.test(`${catVal} ${detVal} ${docVal} ${linkVal}`) ||
+                    /hn\/omi\s*-\s*cs\s*check\s*hồ\s*sơ/i.test(`${catVal} ${detVal} ${docVal} ${linkVal}`) ||
+                    (resolvedUrl && (resolvedUrl.includes('FEALFKWM38hrlbHFg') || resolvedUrl.includes('FEAUDcGJdzJPAvFeg')));
+
+                const displayDocTitle = isCsCheckProfileDoc
+                    ? 'Check thông tin hồ sơ trước khi triển khai'
+                    : (isViberSupportGroupDoc
+                        ? 'Group để check lỗi khi gửi tin và các thông tin liên quan đến Viber'
+                        : (docVal || detVal || lastCategory));
+
                 items.push({
                     service: lastService,
                     category: lastCategory,
                     detail: detVal || docVal || 'Chi tiết tài liệu',
-                    docTitle: docVal || detVal || lastCategory,
+                    docTitle: displayDocTitle,
                     purpose: purVal,
                     url: resolvedUrl,
-                    linkLabel: resolvedLabel || 'Mở tài liệu'
+                    linkLabel: resolvedLabel || 'Mở tài liệu',
+                    sectionLinks,
+                    omiPresetLinks,
+                    oaGroupPresetLinks,
+                    isZbsLogoRuleDoc,
+                    isZbsImageRuleDoc,
+                    isCsCheckProfileDoc,
+                    isViberSupportGroupDoc
                 });
             }
 
@@ -2453,46 +3125,46 @@
         }
 
         function updateKPIsAndStaffCards(fMonth, fYear, fStaff, fService, fCenter, fStatus, fWeek = 'ALL', fContract = 'ALL') {
-            const records = state.filteredRecords;
-            const activeMonth = fMonth !== 'ALL' ? parseInt(fMonth, 10) : (new Date().getMonth() + 1);
-            const activeYear = fYear !== 'ALL' ? fYear : String(new Date().getFullYear());
+    const records = state.filteredRecords;
+    const activeMonth = fMonth !== 'ALL' ? parseInt(fMonth, 10) : (new Date().getMonth() + 1);
+    const activeYear = fYear !== 'ALL' ? fYear : String(new Date().getFullYear());
 
-            const receivedEmails = new Set();
-            const perStaffReceived = { 'THẢO': new Set(), 'CHI': new Set(), 'DUYÊN LỤC': new Set(), 'KHÁNH': new Set() };
+    const perStaffReceived = { 'THẢO': new Set(), 'CHI': new Set(), 'DUYÊN LỤC': new Set(), 'KHÁNH': new Set() };
+    const fallbackKeySet = new Set();
+    let fallbackIdx = 0;
 
-            state.allRecords.forEach(r => {
-                const owner = ALLOWED_STAFF.includes(r.staffReceive) ? r.staffReceive : r.staffDeploy;
-                if (!ALLOWED_STAFF.includes(owner)) return;
-                if (fStaff !== 'ALL' && owner !== fStaff) return;
-                if (fService !== 'ALL' && r.service !== fService) return;
-                if (fCenter !== 'ALL' && r.center !== fCenter) return;
-                if (fStatus !== 'ALL' && r.status !== fStatus) return;
-                if (fContract === 'YES' && !r.hasContract) return;
-                if (fContract === 'NO' && r.hasContract) return;
+    state.allRecords.forEach(r => {
+        const owner = ALLOWED_STAFF.includes(r.staffReceive) ? r.staffReceive : r.staffDeploy;
+        if (!ALLOWED_STAFF.includes(owner)) return;
+        if (fStaff !== 'ALL' && owner !== fStaff) return;
+        if (fService !== 'ALL' && r.service !== fService) return;
+        if (fCenter !== 'ALL' && r.center !== fCenter) return;
+        if (fStatus !== 'ALL' && r.status !== fStatus) return;
+        if (fContract === 'YES' && !r.hasContract) return;
+        if (fContract === 'NO' && r.hasContract) return;
 
-                const mMatch = r.receiveMonth === activeMonth;
-                const yMatch = fYear === 'ALL' ? r.year === activeYear : r.year === fYear;
-                const wMatch = fWeek === 'ALL' || r.receiveWeek === fWeek;
-                if (mMatch && yMatch && wMatch) {
-                    const key = r.email || r.ticket || Math.random().toString();
-                    receivedEmails.add(key);
-                    perStaffReceived[owner].add(key);
-                }
-            });
+        const mMatch = r.receiveMonth === activeMonth;
+        const yMatch = fYear === 'ALL' ? r.year === activeYear : r.year === fYear;
+        const wMatch = fWeek === 'ALL' || r.receiveWeek === fWeek;
+        if (mMatch && yMatch && wMatch) {
+            const key = r.email || r.ticket || `__row_${fallbackIdx++}`;
+            perStaffReceived[owner].add(key);
+            if (!r.email && !r.ticket) fallbackKeySet.add(key);
+        }
+    });
 
-            document.getElementById('kpi-received-val').textContent = receivedEmails.size.toLocaleString('vi-VN');
-            const weekSuffixVi = fWeek !== 'ALL' ? ` • ${fWeek}` : '';
-            const weekSuffixEn = fWeek !== 'ALL' ? ` • ${fWeek}` : '';
-            document.getElementById('kpi-received-sub').textContent = state.lang === 'vi'
-                ? `Tháng ${activeMonth}/${activeYear}${weekSuffixVi} (cột A/B/C)`
-                : `Month ${activeMonth}/${activeYear}${weekSuffixEn} (col A/B/C)`;
+    const totalReceivedCount = fStaff !== 'ALL'
+        ? (perStaffReceived[fStaff]?.size || 0)
+        : ALLOWED_STAFF.reduce((sum, s) => sum + perStaffReceived[s].size, 0) + fallbackKeySet.size;
 
-            const allocatedEmails = new Set();
-            records.forEach(r => {
-                allocatedEmails.add(r.email || r.ticket || Math.random().toString());
-            });
-            document.getElementById('kpi-allocated-val').textContent = allocatedEmails.size.toLocaleString('vi-VN');
-            document.getElementById('kpi-services-val').textContent = records.length.toLocaleString('vi-VN');
+    document.getElementById('kpi-received-val').textContent = totalReceivedCount.toLocaleString('vi-VN');
+    const weekSuffixVi = fWeek !== 'ALL' ? ` • ${fWeek}` : '';
+    const weekSuffixEn = fWeek !== 'ALL' ? ` • ${fWeek}` : '';
+    document.getElementById('kpi-received-sub').textContent = state.lang === 'vi'
+        ? `Tháng ${activeMonth}/${activeYear}${weekSuffixVi} (cột A/B/C)`
+        : `Month ${activeMonth}/${activeYear}${weekSuffixEn} (col A/B/C)`;
+
+    document.getElementById('kpi-services-val').textContent = records.length.toLocaleString('vi-VN');
 
             let onTimeCount = 0;
             let lateCount = 0;
@@ -2690,16 +3362,13 @@
 
             container.innerHTML = ALLOWED_STAFF.map(staff => {
                 const staffRecs = state.filteredRecords.filter(r => r.staffDeploy === staff);
-                const allocatedSet = new Set(staffRecs.map(r => r.email || r.ticket || Math.random()));
-                let onTime = 0, late = 0, durSum = 0, durCnt = 0;
+                let onTime = 0, late = 0;
                 staffRecs.forEach(r => {
                     if (r.status.toLowerCase() === 'đúng tiến độ') onTime++;
                     if (r.status.toLowerCase() === 'chậm tiến độ') late++;
-                    if (r.durationDays !== null) { durSum += r.durationDays; durCnt++; }
                 });
                 const evalTotal = onTime + late;
                 const onTimeRate = evalTotal > 0 ? Math.round((onTime / evalTotal) * 100) : 0;
-                const avgDur = durCnt > 0 ? (durSum / durCnt).toFixed(1) : '-';
                 const isSelected = selectedStaff === staff;
 
                 return `
@@ -2715,7 +3384,6 @@
                                 </div>
                                 <div>
                                     <h4 class="text-sm font-bold text-slate-900 dark:text-white">${staff}</h4>
-                                    <span class="text-[11px] text-slate-500 dark:text-slate-400">${staffRecs.length} dịch vụ</span>
                                 </div>
                             </div>
                             <span class="text-xs font-bold px-2 py-1 rounded-lg bg-emerald-100/80 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
@@ -2731,14 +3399,6 @@
                             <div>
                                 <span class="text-slate-500 dark:text-slate-400 block text-[11px]">KH tích lũy</span>
                                 <span class="font-bold text-brand-600 dark:text-brand-400">${perStaffCumulative[staff] || 0} KH</span>
-                            </div>
-                            <div>
-                                <span class="text-slate-500 dark:text-slate-400 block text-[11px]">KH phân bổ</span>
-                                <span class="font-bold text-slate-800 dark:text-slate-100">${allocatedSet.size} KH</span>
-                            </div>
-                            <div>
-                                <span class="text-slate-500 dark:text-slate-400 block text-[11px]">TG triển khai TB</span>
-                                <span class="font-bold text-slate-800 dark:text-slate-100">${avgDur} ngày</span>
                             </div>
                         </div>
                     </div>
@@ -3137,7 +3797,7 @@
             const reportRowsDef = [
                 { key: 'kh_tiep_nhan', group: 'TRIỂN KHAI MỚI', label: 'SL KH Tiếp nhận Triển Khai', bold: true },
                 { key: 'hop_dong', group: 'Hợp đồng', label: 'Hợp đồng', bold: true },
-                { key: 'khong_trien_khai', group: 'KHÔNG Triển khai', label: 'Không triển khai (Cột Q)', bold: true },
+                { key: 'gia_han_htcn', group: 'KHÔNG Triển khai', label: 'Gia hạn HTCN', bold: true },
                 { key: 'svc_dinh_danh', group: 'Triển khai', label: 'Định danh', match: s => s.includes('dinh danh') },
                 { key: 'svc_brandname', group: 'Triển khai', label: 'Brandname', match: s => s.includes('brandname') && !s.includes('chung') },
                 { key: 'svc_brandname_oa_chung', group: 'Triển khai', label: 'Brandname chung / OA chung', match: s => (s.includes('brandname') || s.includes('oa')) && s.includes('chung') },
@@ -3163,12 +3823,35 @@
             weeks.forEach(w => {
                 weekStats[w] = {};
                 centers.forEach(c => {
-                    weekStats[w][c] = { kh_tiep_nhan: new Set() };
+                    weekStats[w][c] = {
+                        kh_tiep_nhan: new Set(),
+                        hop_dong: new Set()
+                    };
                     reportRowsDef.forEach(def => {
-                        if (def.key !== 'kh_tiep_nhan') weekStats[w][c][def.key] = 0;
+                        if (def.key !== 'kh_tiep_nhan' && def.key !== 'hop_dong') {
+                            weekStats[w][c][def.key] = 0;
+                        }
                     });
                 });
             });
+
+            const getCustomerDedupKeys = (rec) => {
+                const primaryEmail = normalizeEmail(rec.email || rec.emailRaw);
+                if (primaryEmail) {
+                    return [`email:${primaryEmail}`];
+                }
+                const emails = extractAllEmails(rec.emailRaw)
+                    .map(em => normalizeEmail(em))
+                    .filter(Boolean);
+                if (emails.length > 0) {
+                    return [`email:${emails[0]}`];
+                }
+                const cleanTicket = normalizeStr(rec.ticket).toLowerCase();
+                if (cleanTicket) {
+                    return [`ticket:${cleanTicket}`];
+                }
+                return [];
+            };
 
             scopedRows.forEach(r => {
                 const w = r.receiveWeek;
@@ -3180,18 +3863,14 @@
                 const jobPlain = removeAccents(r.jobType || '').toLowerCase().trim();
                 const svcPlain = removeAccents(r.service || '').toLowerCase().trim();
                 const isFourStaff = ALLOWED_STAFF.includes(r.staffReceive) || ALLOWED_STAFF.includes(r.staffDeploy);
+                const dedupKeys = getCustomerDedupKeys(r);
 
                 if (isFourStaff) {
-                    const emails = extractAllEmails(r.emailRaw || r.email);
-                    if (emails.length > 0) {
-                        emails.forEach(em => cellBucket.kh_tiep_nhan.add(em));
-                    } else if (r.ticket) {
-                        cellBucket.kh_tiep_nhan.add(`ticket:${r.ticket.toLowerCase().trim()}`);
-                    }
+                    dedupKeys.forEach(k => cellBucket.kh_tiep_nhan.add(k));
                 }
 
                 if (r.hasContract) {
-                    cellBucket.hop_dong += 1;
+                    dedupKeys.forEach(k => cellBucket.hop_dong.add(k));
                 }
 
                 const jobCompact = jobPlain.replace(/[^a-z0-9]/g, '');
@@ -3199,8 +3878,16 @@
                 const tongDaiDef = reportRowsDef.find(d => d.key === 'svc_tong_dai');
                 const isTongDaiSvc = Boolean(tongDaiDef && tongDaiDef.match && tongDaiDef.match(svcPlain));
 
-                if (jobPlain.includes('khong trien khai') || jobCompact.includes('khongtrienkhai')) {
-                    cellBucket.khong_trien_khai += 1;
+                const isGiaHanHtcn =
+                    jobPlain.includes('gia han') ||
+                    jobPlain.includes('htcn') ||
+                    svcPlain.includes('gia han') ||
+                    svcPlain.includes('htcn') ||
+                    jobPlain.includes('khong trien khai') ||
+                    jobCompact.includes('khongtrienkhai');
+
+                if (isGiaHanHtcn) {
+                    cellBucket.gia_han_htcn += 1;
                     if (isTongDaiSvc) {
                         cellBucket.svc_tong_dai += 1;
                     }
@@ -3218,15 +3905,15 @@
             const getMetricVal = (w, c, key) => {
                 const bucket = weekStats[w]?.[c];
                 if (!bucket) return 0;
-                if (key === 'kh_tiep_nhan') return bucket.kh_tiep_nhan.size;
+                if (key === 'kh_tiep_nhan' || key === 'hop_dong') return bucket[key].size;
                 return bucket[key] || 0;
             };
 
             const getWeekTotalVal = (w, key) => {
-                if (key === 'kh_tiep_nhan') {
+                if (key === 'kh_tiep_nhan' || key === 'hop_dong') {
                     const uniq = new Set();
                     centers.forEach(c => {
-                        weekStats[w]?.[c]?.kh_tiep_nhan?.forEach(k => uniq.add(k));
+                        weekStats[w]?.[c]?.[key]?.forEach(k => uniq.add(k));
                     });
                     return uniq.size;
                 }
@@ -3568,48 +4255,304 @@
 
                 detailListEl.innerHTML = Array.from(groupedByService.entries()).map(([svcName, svcGroup]) => {
                     const categoriesHtml = Array.from(svcGroup.categories.entries()).map(([catName, catItems]) => {
-                        const cardsHtml = catItems.map(item => `
-                            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 flex flex-col justify-between gap-3 hover:border-brand-400 dark:hover:border-brand-700 transition-colors">
-                                <div class="space-y-2">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/90 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/50">
-                                        ${escapeHtml(item.detail)}
-                                    </span>
-                                    <div class="flex items-start gap-2">
-                                        <i data-lucide="file-text" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
-                                        <h5 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                                            ${escapeHtml(item.docTitle)}
-                                        </h5>
+                        const cardsHtml = catItems.map(item => {
+                        const combinedText = `${item.docTitle} ${item.linkLabel}`;
+                        const hasOmiSections =
+                            item.omiPresetLinks ||
+                            (/hướng dẫn sử dụng\s*:/i.test(combinedText) &&
+                             /video demo\s*:/i.test(combinedText) &&
+                             /tài liệu tổng hợp\s*:/i.test(combinedText));
+
+                        if (hasOmiSections) {
+                            const sourceText = item.docTitle.length >= item.linkLabel.length ? item.docTitle : item.linkLabel;
+                            const mGuide = sourceText.match(/hướng dẫn sử dụng\s*:/i);
+                            const mVideo = sourceText.match(/video demo\s*:/i);
+                            const mSummary = sourceText.match(/tài liệu tổng hợp\s*:/i);
+
+                            let guideBody = 'OMI - TỔNG HỢP TÀI LIỆU HƯỚNG DẪN SỬ DỤNG, DEMO OMICALL';
+                            let videoBody = 'OMI - TỔNG HỢP TÀI LIỆU HƯỚNG DẪN SỬ DỤNG, DEMO OMICALL';
+                            let summaryBody = 'OMI - TỔNG HỢP TÀI LIỆU HƯỚNG DẪN SỬ DỤNG, DEMO OMICALL';
+
+                            if (mGuide && mVideo && mSummary) {
+                                const i1 = mGuide.index;
+                                const i2 = mVideo.index;
+                                const i3 = mSummary.index;
+                                const p1 = normalizeStr(sourceText.slice(i1, i2).replace(/^hướng dẫn sử dụng\s*:\s*/i, ''));
+                                const p2 = normalizeStr(sourceText.slice(i2, i3).replace(/^video demo\s*:\s*/i, ''));
+                                const p3 = normalizeStr(sourceText.slice(i3).replace(/^tài liệu tổng hợp\s*:\s*/i, ''));
+                                if (p1) guideBody = p1;
+                                if (p2) videoBody = p2;
+                                if (p3) summaryBody = p3;
+                            }
+
+                            const presetOmi = Array.isArray(item.omiPresetLinks) && item.omiPresetLinks.length === 3
+                                ? item.omiPresetLinks
+                                : [
+                                    {
+                                        url: 'https://docs.google.com/spreadsheets/d/1hG4w4guTsPhK9COe65efYZJc-c4YBb0LhQkpc2xWYSY/edit?gid=0#gid=0',
+                                        label: 'Hướng dẫn sử dụng'
+                                    },
+                                    {
+                                        url: 'https://docs.google.com/spreadsheets/d/1hG4w4guTsPhK9COe65efYZJc-c4YBb0LhQkpc2xWYSY/edit?gid=278078568#gid=278078568',
+                                        label: 'Video demo'
+                                    },
+                                    {
+                                        url: 'https://docs.google.com/spreadsheets/d/1hG4w4guTsPhK9COe65efYZJc-c4YBb0LhQkpc2xWYSY/edit?gid=168698788#gid=168698788',
+                                        label: 'Tài liệu tổng hợp'
+                                    }
+                                ];
+
+                            const omiSections = [
+                                { heading: 'Hướng dẫn sử dụng:', bodyText: guideBody, link: presetOmi[0] },
+                                { heading: 'Video demo:', bodyText: videoBody, link: presetOmi[1] },
+                                { heading: 'Tài liệu tổng hợp:', bodyText: summaryBody, link: presetOmi[2] }
+                            ];
+
+                            const omiRowsHtml = omiSections.map(sec => `
+                                <div class="rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 space-y-2">
+                                    <div class="space-y-1">
+                                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHtml(sec.heading)}</div>
+                                        ${sec.bodyText ? `<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed break-words">${escapeHtml(sec.bodyText)}</p>` : ''}
                                     </div>
-                                    ${item.purpose ? `
-                                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                                            <span class="font-semibold text-slate-700 dark:text-slate-300">Mục đích:</span> ${escapeHtml(item.purpose)}
-                                        </p>
+                                    ${sec.link && sec.link.url ? `
+                                        <div class="pt-1 flex items-center justify-between gap-2">
+                                            <a href="${escapeHtml(sec.link.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-bold transition-colors truncate max-w-full">
+                                                <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
+                                                <span class="truncate">${escapeHtml(sec.link.label)}</span>
+                                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 shrink-0"></i>
+                                            </a>
+                                        </div>
                                     ` : ''}
                                 </div>
-                                <div class="pt-1">
-                                    ${item.url ? `
-                                        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-bold transition-colors">
-                                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                                            <span>${escapeHtml(item.linkLabel)}</span>
-                                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                                        </a>
-                                    ` : `
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 text-xs font-medium">
-                                            Chưa gắn đường dẫn
+                            `).join('');
+
+                            return `
+                                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 flex flex-col justify-between gap-3 hover:border-brand-400 dark:hover:border-brand-700 transition-colors">
+                                    <div class="space-y-2.5">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/90 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/50">
+                                            ${escapeHtml(item.detail)}
                                         </span>
-                                    `}
+                                        <div class="space-y-2">
+                                            ${omiRowsHtml}
+                                        </div>
+                                        ${item.purpose ? `
+                                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                <span class="font-semibold text-slate-700 dark:text-slate-300">Mục đích:</span> ${escapeHtml(item.purpose)}
+                                            </p>
+                                        ` : ''}
+                                    </div>
                                 </div>
-                            </div>
-                        `).join('');
+                            `;
+                        }
+
+                        const hasOaGroupSections =
+                                Array.isArray(item.oaGroupPresetLinks) && item.oaGroupPresetLinks.length === 3 ||
+                                (/tham khảo công văn mẫu/i.test(combinedText) &&
+                                 /lưu ý\s*:/i.test(combinedText) &&
+                                 /xác thực oa tại/i.test(combinedText));
+
+                            if (hasOaGroupSections) {
+                                const sourceText = item.docTitle.length >= item.linkLabel.length ? item.docTitle : item.linkLabel;
+                                const m1 = sourceText.match(/(?:👉\s*)?tham khảo công văn mẫu[^:]*:/i);
+                                const m2 = sourceText.match(/lưu ý\s*:/i);
+                                const m3 = sourceText.match(/xác thực oa tại/i);
+
+                                const stripUrlsFromText = (txt) => normalizeStr(txt)
+                                    .replace(/https?:\/\/[^\s"'<>]+/gi, '')
+                                    .replace(/\s{2,}/g, ' ')
+                                    .trim();
+
+                                let body1 = 'Tham khảo công văn mẫu tại đường dẫn:';
+                                let body2 = 'Lưu ý: Đảm bảo thông tin OA đăng ký là chính xác và đúng quy định chung:';
+                                let body3 = 'Xác thực OA tại';
+
+                                if (m1 && m2 && m3) {
+                                    const i1 = m1.index;
+                                    const i2 = m2.index;
+                                    const i3 = m3.index;
+                                    const part1 = stripUrlsFromText(sourceText.slice(i1, i2));
+                                    const part2 = stripUrlsFromText(sourceText.slice(i2, i3));
+                                    const part3 = stripUrlsFromText(sourceText.slice(i3));
+                                    if (part1) body1 = part1;
+                                    if (part2) body2 = part2;
+                                    if (part3) body3 = part3;
+                                }
+
+                                const presetList = Array.isArray(item.oaGroupPresetLinks) && item.oaGroupPresetLinks.length === 3
+                                    ? item.oaGroupPresetLinks
+                                    : [
+                                        {
+                                            url: 'https://drive.google.com/drive/u/1/folders/1CXF4AkG1CdiEiXpRkxWo9X71F4t1mbjR',
+                                            label: 'Công văn mẫu OA nhóm tiện ích'
+                                        },
+                                        {
+                                            url: 'https://oa.zalo.me/chuyendoiso/hoidap',
+                                            label: 'Quy định & Hỏi đáp Zalo OA'
+                                        },
+                                        {
+                                            url: 'https://oa.zalo.me/manage/cert',
+                                            label: 'Xác thực OA (Zalo Manage)'
+                                        }
+                                    ];
+
+                                const oaSections = [
+                                    { heading: 'Công văn mẫu', bodyText: body1, link: presetList[0] },
+                                    { heading: 'Quy định chung', bodyText: body2, link: presetList[1] },
+                                    { heading: 'Cổng xác thực OA', bodyText: body3, link: presetList[2] }
+                                ];
+
+                                const oaRowsHtml = oaSections.map(sec => `
+                                    <div class="rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 space-y-2">
+                                        <div class="space-y-1">
+                                            <div class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHtml(sec.heading)}</div>
+                                            ${sec.bodyText ? `<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed break-words">${escapeHtml(sec.bodyText)}</p>` : ''}
+                                        </div>
+                                        ${sec.link && sec.link.url ? `
+                                            <div class="pt-1 flex items-center justify-between gap-2">
+                                                <a href="${escapeHtml(sec.link.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-bold transition-colors truncate max-w-full">
+                                                    <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+                                                    <span class="truncate">${escapeHtml(sec.link.label)}</span>
+                                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 shrink-0"></i>
+                                                </a>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `).join('');
+
+                                return `
+                                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 flex flex-col justify-between gap-3 hover:border-brand-400 dark:hover:border-brand-700 transition-colors">
+                                        <div class="space-y-2.5">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/90 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/50">
+                                                ${escapeHtml(item.detail)}
+                                            </span>
+                                            <div class="space-y-2">
+                                                ${oaRowsHtml}
+                                            </div>
+                                            ${item.purpose ? `
+                                                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                    <span class="font-semibold text-slate-700 dark:text-slate-300">Mục đích:</span> ${escapeHtml(item.purpose)}
+                                                </p>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                `;
+                            }
+
+                            if (item.isZbsLogoRuleDoc || /quy định logo khai báo zbs/i.test(`${catName} ${item.detail} ${item.docTitle}`) || /400\s*[\*×x]\s*96/i.test(combinedText)) {
+                                const logoUrl = 'https://drive.google.com/file/d/1w2fN-rckWi_s97yjKz0pCfWt2Ksv8ZZm/view';
+                                const logoRulesList = [
+                                    'Kích thước: 400*96, định dạng png và căn sát lề trái, tách nền',
+                                    'Logo hiển thị rõ hình ảnh ở giao diện sáng và tối của zalo'
+                                ];
+
+                                return `
+                                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 flex flex-col justify-between gap-3 hover:border-brand-400 dark:hover:border-brand-700 transition-colors">
+                                        <div class="space-y-2.5">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/90 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/50">
+                                                ${escapeHtml(item.detail)}
+                                            </span>
+                                            <div class="text-xs font-extrabold text-slate-900 dark:text-white">Kích thước logo:</div>
+                                            <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-5">
+                                                ${logoRulesList.map(rule => `<li>${escapeHtml(rule)}</li>`).join('')}
+                                            </ul>
+                                            ${item.purpose ? `
+                                                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                    <span class="font-semibold text-slate-700 dark:text-slate-300">Mục đích:</span> ${escapeHtml(item.purpose)}
+                                                </p>
+                                            ` : ''}
+                                        </div>
+                                        <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                                            <a href="${escapeHtml(logoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-bold transition-colors truncate max-w-full">
+                                                <i data-lucide="image" class="w-3.5 h-3.5 shrink-0"></i>
+                                                <span class="truncate">Logo mẫu</span>
+                                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 shrink-0"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+
+                            if (item.isZbsImageRuleDoc || /quy định hình ảnh khai báo zbs/i.test(`${catName} ${item.detail} ${item.docTitle}`) || /16\s*:\s*9/i.test(combinedText)) {
+                                const imageRuleUrl = 'https://zalo.solutions/news/huong-dan-cac-quy-dinh-xet-duyet-template-zns-chua-module-hinh-anh/pkk6ds8irzpv7mok9hebggji';
+                                const imageRulesList = [
+                                    'Tỉ lệ 16:9 (ngang)',
+                                    'Kích thước: Không quá 500mb',
+                                    'Định dạng .jpg và .png'
+                                ];
+
+                                return `
+                                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 flex flex-col justify-between gap-3 hover:border-brand-400 dark:hover:border-brand-700 transition-colors">
+                                        <div class="space-y-2.5">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/90 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/50">
+                                                ${escapeHtml(item.detail)}
+                                            </span>
+                                            <div class="text-xs font-extrabold text-slate-900 dark:text-white">Quy định hình ảnh:</div>
+                                            <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-5">
+                                                ${imageRulesList.map(rule => `<li>${escapeHtml(rule)}</li>`).join('')}
+                                            </ul>
+                                            ${item.purpose ? `
+                                                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                    <span class="font-semibold text-slate-700 dark:text-slate-300">Mục đích:</span> ${escapeHtml(item.purpose)}
+                                                </p>
+                                            ` : ''}
+                                        </div>
+                                        <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                                            <a href="${escapeHtml(imageRuleUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-bold transition-colors truncate max-w-full">
+                                                <i data-lucide="image" class="w-3.5 h-3.5 shrink-0"></i>
+                                                <span class="truncate">Quy định hình ảnh</span>
+                                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 shrink-0"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+
+                            return `
+                                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 flex flex-col justify-between gap-3 hover:border-brand-400 dark:hover:border-brand-700 transition-colors">
+                                    <div class="space-y-2">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/90 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/50">
+                                            ${escapeHtml(item.detail)}
+                                        </span>
+                                        <h5 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                                            ${escapeHtml(
+                                                item.isCsCheckProfileDoc
+                                                    ? 'Check thông tin hồ sơ trước khi triển khai'
+                                                    : (item.isViberSupportGroupDoc
+                                                        ? 'Group để check lỗi khi gửi tin và các thông tin liên quan đến Viber'
+                                                        : item.docTitle)
+                                            )}
+                                        </h5>
+                                        ${item.purpose ? `
+                                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                <span class="font-semibold text-slate-700 dark:text-slate-300">Mục đích:</span> ${escapeHtml(item.purpose)}
+                                            </p>
+                                        ` : ''}
+                                    </div>
+                                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                                        ${item.url ? `
+                                            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-bold transition-colors truncate max-w-full">
+                                                <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
+                                                <span class="truncate">${escapeHtml(item.isViberSupportGroupDoc ? 'VIBER Nội bộ - Sale - CS - Dev support' : item.linkLabel)}</span>
+                                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 shrink-0"></i>
+                                            </a>
+                                        ` : `
+                                            <span class="text-[11px] text-slate-400 italic">Chưa có liên kết</span>
+                                        `}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
 
                         return `
-                            <div class="space-y-3">
-                                <div class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
-                                    <span class="w-2 h-2 rounded-full bg-brand-500"></span>
-                                    <span>Danh mục: ${escapeHtml(catName)}</span>
-                                    <span class="text-slate-400 font-semibold">(${catItems.length})</span>
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
+                                        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Danh mục: ${escapeHtml(catName)}</h4>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-500 dark:text-slate-400">(${catItems.length})</span>
                                 </div>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     ${cardsHtml}
                                 </div>
                             </div>
@@ -3617,22 +4560,15 @@
                     }).join('');
 
                     return `
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-200 dark:border-slate-800">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                                        <i data-lucide="layers" class="w-4 h-4"></i>
-                                    </div>
-                                    <div>
-                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">DỊCH VỤ</span>
-                                        <h4 class="text-base font-extrabold text-slate-900 dark:text-white">${escapeHtml(svcName)}</h4>
-                                    </div>
-                                </div>
-                                <span class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
-                                    ${svcGroup.total} mục tài liệu
-                                </span>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                                    <i data-lucide="layers" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
+                                    <span>${escapeHtml(svcName)}</span>
+                                </h3>
+                                <span class="px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 text-xs font-bold">${svcGroup.total} tài liệu</span>
                             </div>
-                            <div class="space-y-5">
+                            <div class="space-y-4">
                                 ${categoriesHtml}
                             </div>
                         </div>
@@ -3644,23 +4580,31 @@
         }
 
         function toggleTheme() {
-            document.documentElement.classList.toggle('dark');
-            updateCharts();
+            const htmlEl = document.documentElement;
+            htmlEl.classList.toggle('dark');
+            try {
+                localStorage.setItem('ops_theme_mode', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+            } catch (e) {}
+            if (state.activeModule === 'dashboard') {
+                updateCharts();
+            }
         }
 
         function toggleLanguage() {
             state.lang = state.lang === 'vi' ? 'en' : 'vi';
-            document.getElementById('lang-label').textContent = state.lang.toUpperCase();
+            const langLabel = document.getElementById('lang-label');
+            if (langLabel) langLabel.textContent = state.lang.toUpperCase();
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (I18N[state.lang][key]) {
+                if (I18N[state.lang] && I18N[state.lang][key]) {
                     el.textContent = I18N[state.lang][key];
                 }
             });
 
             populateFilterDropdowns();
             applyFilters();
+            renderPortal();
         }
 
         function openSyncModal() {
@@ -3823,6 +4767,15 @@
         }
 
         window.onload = function () {
+            try {
+                sessionStorage.removeItem('ops_auth_role');
+                sessionStorage.removeItem('ops_auth_user');
+                localStorage.removeItem('ops_auth_role');
+                localStorage.removeItem('ops_auth_user');
+            } catch (e) {}
+            state.isLeaderLoggedIn = false;
+            state.currentUserRole = '';
+            state.currentUsername = '';
             lucide.createIcons();
             updateWeeklyAuthUI();
             syncAllData();
